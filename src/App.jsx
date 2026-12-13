@@ -1,6 +1,9 @@
 import "./App.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bulletPoints, img } from "./assets.js";
+import PortfolioDive from "./PortfolioDive.jsx";
+import { prepareNightFlight } from "./TorontoFlightWorld.jsx";
+import { flightTitle } from "./nightFlightRoutes.js";
 
 // Repeat the list 5× so the mobile lyrics track can scroll forward indefinitely
 // without ever needing to reset. Start position = bulletPoints.length (middle copy).
@@ -79,6 +82,7 @@ export default function App() {
   const scale = useViewportScale();
   const heroSectionRef = useRef(null);
   const detailsSectionRef = useRef(null);
+  const [diveOpen, setDiveOpen] = useState(false);
   const [showMobileWarning, setShowMobileWarning] = useState(false);
   const [isNarrowForMobileHero, setIsNarrowForMobileHero] = useState(false);
   const [mobileHeroInView, setMobileHeroInView] = useState(true);
@@ -628,6 +632,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
 
   useEffect(() => {
     const onKeyDown = (event) => {
+      if (diveOpen || event.defaultPrevented) return;
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       if (typeof window !== "undefined" && window.matchMedia(MOBILE_WARNING_MQ).matches) {
         return;
@@ -650,11 +655,12 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stepHeroBullet]);
+  }, [stepHeroBullet, diveOpen]);
 
   /* Block Ctrl+± / Ctrl+0 keyboard zoom on the hero page only. */
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (diveOpen) return;
       if (!heroKeyboardNavActiveRef.current) return;
       if (e.ctrlKey || e.metaKey) {
         if (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0") {
@@ -664,12 +670,14 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [diveOpen]);
 
   /* Enter = click whichever photo is highlighted (hover takes priority over arrow-key selection). */
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (diveOpen || e.defaultPrevented) return;
       if (e.key !== "Enter") return;
+      if (e.target instanceof Element && e.target.closest(".portfolio-dive-launch")) return;
       if (!heroKeyboardNavActiveRef.current) return;
       if (window.matchMedia(MOBILE_WARNING_MQ).matches) return;
 
@@ -696,7 +704,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleImageClick]);
+  }, [handleImageClick, diveOpen]);
 
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_WARNING_MQ);
@@ -858,6 +866,19 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
       ↑ Back to main
     </button>
   );
+  const diveLauncher = (
+    <button
+      type="button"
+      className="portfolio-dive-launch"
+      aria-haspopup="dialog"
+      aria-controls="portfolio-dive"
+      onPointerEnter={prepareNightFlight}
+      onFocus={prepareNightFlight}
+      onClick={() => setDiveOpen(true)}
+    >
+      Play {flightTitle}
+    </button>
+  );
 
   return (
     <div className="page-shell">
@@ -885,6 +906,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
         ref={heroSectionRef}
         className={`viewport${isNarrowForMobileHero && mobileHeroOverlayDismissed ? " viewport--mobile-details-open" : ""}`}
       >
+      {!isNarrowForMobileHero && diveLauncher}
       <div
         className="viewport-fill"
         style={{ backgroundImage: `url(${img.gradient})` }}
@@ -1265,7 +1287,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
           <img className="lang-switch__photo" src={img.languagesPhoto} alt="Street in Greece at dusk" />
         </figure>
 
-        <h1 className="name" data-node-id="111:89" aria-hidden={isNarrowForMobileHero || undefined}>
+        <h1 tabIndex={-1} className="name" data-node-id="111:89" aria-hidden={isNarrowForMobileHero || undefined}>
           Aiden Sarrafzadeh
         </h1>
         <a
@@ -1284,7 +1306,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
       {isNarrowForMobileHero && !mobileHeroOverlayDismissed ? (
         <div className="mobile-hero-viewport-layer">
           <div className="mobile-hero-viewport-layer__stack">
-            <h1 className="mobile-hero-viewport-layer__name">Aiden Sarrafzadeh</h1>
+            <h1 tabIndex={-1} className="mobile-hero-viewport-layer__name">Aiden Sarrafzadeh</h1>
             <nav className="mobile-hero-viewport-layer__socials" aria-label="Links">
               <span
                 className="socials__resume-dodge-wrap"
@@ -1332,6 +1354,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
                 </span>
               </a>
             </nav>
+            {diveLauncher}
             <div
               className="mobile-lyrics-scroll"
               role="region"
@@ -1392,6 +1415,7 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
       </div>
       <section
         ref={detailsSectionRef}
+        tabIndex={-1}
         className={`details-section${isWaterlooDetail ? " details-section--waterloo" : ""}${isSickkidsDetail ? " details-section--sickkids" : ""}${isHackathonsDetail ? " details-section--hackathons" : ""}${isInternshipDetail ? " details-section--internship" : ""}${isPolyglotDetail ? " details-section--polyglot" : ""}${isPublicationsDetail ? " details-section--publications" : ""}${isCfesDetail ? " details-section--cfes" : ""}${isAthleteDetail ? " details-section--athlete" : ""}${isCoopDetail ? " details-section--coop" : ""}${isVolunteeringDetail ? " details-section--volunteering" : ""}${isShopifyDetail ? " details-section--shopify" : ""}`}
         style={{ "--details-bg": `url(${img.gradient})` }}
         onWheel={onDetailsWheel}
@@ -1697,6 +1721,22 @@ It was a surreal experience, and I learned about the behind-the-scenes of clinic
           )}
         </div>
       </section>
+      <PortfolioDive
+        open={diveOpen}
+        onClose={() => {
+          setDiveOpen(false);
+          if (!document.activeElement?.closest(".portfolio-dive-launch")) {
+            const heading = heroSectionRef.current?.querySelector(
+              isNarrowForMobileHero ? ".mobile-hero-viewport-layer__name" : ".name",
+            );
+            heading?.focus({ preventScroll: true });
+          }
+        }}
+        onOpenSection={(key) => {
+          handleImageClick(key);
+          detailsSectionRef.current?.focus({ preventScroll: true });
+        }}
+      />
       <Analytics />
     </div>
   );
