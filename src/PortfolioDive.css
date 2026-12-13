@@ -460,6 +460,37 @@ body:has(.portfolio-dive[open]) {
   font-size: 14px;
 }
 
+.portfolio-dive__ranking {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--question-divider);
+  font-size: 13px;
+  color: var(--dive-muted);
+}
+
+.portfolio-dive__ranking-label {
+  font:
+    500 11px / 1.35 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+.portfolio-dive__ranking [role="status"] {
+  margin-top: 5px;
+}
+
+.portfolio-dive__ranking strong {
+  color: var(--question-accent);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.portfolio-dive__ranking .portfolio-dive__text-button {
+  padding-inline: 0;
+}
+
 .portfolio-dive__question form {
   margin-top: 16px;
 }
