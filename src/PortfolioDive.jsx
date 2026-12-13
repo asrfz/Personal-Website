@@ -193,7 +193,7 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
     if (!movingAnswer) return;
     setResult(movingAnswer);
     setMovingAnswer(null);
-    if (index === prompts.length - 1 && found) saveRanking();
+    if (index === prompts.length - 1) saveRanking();
   }
 
   async function saveRanking() {
@@ -386,24 +386,21 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
                     All-time ranking
                   </p>
                   <div role="status">
-                    {!found ? (
-                      <p>Get an answer right to join the ranking.</p>
-                    ) : ranking?.status === "ready" ? (
-                      ranking.otherPlayers ? (
+                    {ranking?.status === "ready" ? (
+                      ranking.otherFlights ? (
                         <>
                           <strong>
                             {formatPercentile(ranking.percentile)}
                           </strong>
                           <p>
                             Compared with{" "}
-                            {ranking.otherPlayers.toLocaleString()} other{" "}
-                            {ranking.otherPlayers === 1 ? "player" : "players"},
-                            using one best score per browser.
+                            {ranking.otherFlights.toLocaleString()} other{" "}
+                            {ranking.otherFlights === 1 ? "flight" : "flights"}.
                           </p>
                         </>
                       ) : (
                         <p>
-                          Your score is saved. There are no other players to
+                          Your score is saved. There are no other flights to
                           compare yet.
                         </p>
                       )
