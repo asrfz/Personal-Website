@@ -10,25 +10,17 @@ export function createLocalFlightStore(filename) {
       answers TEXT NOT NULL,
       completed_at TEXT NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS personal_bests (
-      player_id TEXT PRIMARY KEY,
-      altitude INTEGER NOT NULL
-    );
   `);
 
   const readFlight = db.prepare(
     "SELECT player_id, altitude, answers FROM flights WHERE id = ?",
   );
   const saveFlight = db.prepare("INSERT INTO flights VALUES (?, ?, ?, ?, ?)");
-  const saveBest = db.prepare(`
-    INSERT INTO personal_bests VALUES (?, ?)
-    ON CONFLICT(player_id) DO UPDATE SET altitude = max(altitude, excluded.altitude)
-  `);
   const compare = db.prepare(`
-    SELECT COUNT(*) AS otherPlayers,
+    SELECT COUNT(*) AS otherFlights,
       COUNT(CASE WHEN altitude < ? THEN 1 END) AS lower,
       COUNT(CASE WHEN altitude = ? THEN 1 END) AS tied
-    FROM personal_bests WHERE player_id != ?
+    FROM flights WHERE id != ?
   `);
 
   function recordFlight({ flightId, playerId, altitude, answers }) {
@@ -53,8 +45,7 @@ export function createLocalFlightStore(filename) {
           submittedAnswers,
           new Date().toISOString(),
         );
-      saveBest.run(playerId, altitude);
-      const stats = compare.get(altitude, altitude, playerId);
+      const stats = compare.get(altitude, altitude, flightId);
       db.exec("COMMIT");
       return stats;
     } catch (error) {

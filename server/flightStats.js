@@ -27,7 +27,6 @@ export function readFlightScore(submission) {
     if (points === undefined) return null;
     altitude += points;
   }
-  if (!altitude) return null;
   return {
     playerId: playerId.toLowerCase(),
     flightId: flightId.toLowerCase(),
@@ -73,11 +72,12 @@ export async function handleFlightStats(request, recordFlight) {
   try {
     const comparison = await recordFlight(score);
     if (!comparison) return respond({ error: "flight_id_conflict" }, 409);
-    const { otherPlayers, lower, tied } = comparison;
+    const { otherFlights, lower, tied } = comparison;
     return respond({
-      otherPlayers,
-      percentile: otherPlayers
-        ? Math.round(((lower + tied / 2) / otherPlayers) * 100)
+      otherFlights,
+      otherPlayers: otherFlights, // Compatibility for flights started before this deploy.
+      percentile: otherFlights
+        ? Math.round(((lower + tied / 2) / otherFlights) * 100)
         : null,
     });
   } catch (error) {

@@ -36,41 +36,34 @@ test("the server scores canonical answers and rejects unrecognized text", () => 
     null,
   );
   assert.equal(
-    readFlightScore(makeFlight(playerA, [null, null, null, null, null])),
-    null,
+    readFlightScore(makeFlight(playerA, Array(5).fill(null))).altitude,
+    0,
   );
   assert.equal(readFlightScore(makeFlight(playerA, ["Canada"])), null);
 });
 
-test("all-time comparison uses one best per browser, excluding the current browser and counting ties at midpoint", async (t) => {
+test("all-time comparison counts repeat flights, includes zero scores, and deduplicates retries", async (t) => {
   const { recordFlight, close } = createLocalFlightStore(":memory:");
   t.after(close);
 
+  async function expectRanking(flight, otherFlights, percentile) {
+    const response = await submit(recordFlight, flight);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      otherFlights,
+      otherPlayers: otherFlights,
+      percentile,
+    });
+  }
+
   const first = makeFlight(playerA, low);
-  assert.deepEqual(await (await submit(recordFlight, first)).json(), {
-    otherPlayers: 0,
-    percentile: null,
-  });
-  assert.deepEqual(await (await submit(recordFlight, first)).json(), {
-    otherPlayers: 0,
-    percentile: null,
-  });
-  assert.deepEqual(
-    await (await submit(recordFlight, makeFlight(playerB, high))).json(),
-    { otherPlayers: 1, percentile: 100 },
-  );
-  assert.deepEqual(
-    await (await submit(recordFlight, makeFlight(playerB, low))).json(),
-    { otherPlayers: 1, percentile: 50 },
-  );
-  assert.deepEqual(
-    await (await submit(recordFlight, makeFlight(playerC, high))).json(),
-    { otherPlayers: 2, percentile: 75 },
-  );
-  assert.deepEqual(await (await submit(recordFlight, first)).json(), {
-    otherPlayers: 2,
-    percentile: 0,
-  });
+  await expectRanking(first, 0, null);
+  await expectRanking(first, 0, null);
+  await expectRanking(makeFlight(playerA, high), 1, 100);
+  await expectRanking(makeFlight(playerB, low), 2, 25);
+  await expectRanking(makeFlight(playerC, high), 3, 83);
+  await expectRanking(first, 3, 17);
+  await expectRanking(makeFlight(playerA, Array(5).fill(null)), 4, 0);
   assert.equal(
     (await submit(recordFlight, makeFlight(playerA, high, first.flightId)))
       .status,
@@ -91,10 +84,11 @@ test("the production store sends only validated flight data and keeps credential
     assert.equal(options.headers.Authorization, "Bearer fixture-token");
     const command = JSON.parse(options.body);
     assert.equal(command[0], "EVAL");
-    assert.equal(command[2], 2);
-    assert.deepEqual(command.slice(3, 5), [
+    assert.equal(command[2], 3);
+    assert.deepEqual(command.slice(3, 6), [
       "skyline-after-dark:v1:flights",
-      "skyline-after-dark:v1:personal-bests",
+      "skyline-after-dark:v1:flight-scores",
+      "skyline-after-dark:v1:flight-index-cursor",
     ]);
     const { altitude, answers, playerId, completedAt, guess } = JSON.parse(
       command.at(-1),
@@ -109,7 +103,7 @@ test("the production store sends only validated flight data and keeps credential
       },
     );
     assert.ok(Number.isFinite(Date.parse(completedAt)));
-    return Response.json({ result: [2, 0, 1] });
+    return Response.json({ result: [1, 2, 0, 1] });
   });
 
   const store = createRedisFlightStore({
@@ -121,23 +115,28 @@ test("the production store sends only validated flight data and keeps credential
     ...makeFlight(playerA, low),
     guess: "private text",
   });
-  assert.deepEqual(await response.json(), { otherPlayers: 2, percentile: 25 });
+  assert.deepEqual(await response.json(), {
+    otherFlights: 2,
+    otherPlayers: 2,
+    percentile: 25,
+  });
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("preview uses separate Redis keys and the connection check only reads", async (t) => {
+test("preview uses separate Redis keys and readiness waits for historical indexing", async (t) => {
+  let batches = 0;
   const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
     const command = JSON.parse(options.body);
-    if (command[0] === "ZCARD") {
-      assert.deepEqual(command, ["ZCARD", "skyline-after-dark:preview:v1:personal-bests"]);
-      return Response.json({ result: 0 });
-    }
     assert.equal(command[0], "EVAL");
-    assert.deepEqual(command.slice(3, 5), [
+    assert.deepEqual(command.slice(3, 6), [
       "skyline-after-dark:preview:v1:flights",
-      "skyline-after-dark:preview:v1:personal-bests",
+      "skyline-after-dark:preview:v1:flight-scores",
+      "skyline-after-dark:preview:v1:flight-index-cursor",
     ]);
-    return Response.json({ result: [0, 0, 0] });
+    if (command.length === 6) {
+      return Response.json({ result: [batches++ === 0 ? 0 : 1] });
+    }
+    return Response.json({ result: [1, 2, 0, 1] });
   });
   const store = createRedisFlightStore({
     VERCEL_ENV: "preview",
@@ -145,6 +144,8 @@ test("preview uses separate Redis keys and the connection check only reads", asy
     KV_REST_API_TOKEN: "fixture-token",
   });
   assert.equal(await store.checkConnection(), true);
-  assert.equal((await submit(store.recordFlight, makeFlight(playerA, low))).status, 200);
-  assert.equal(fetch.mock.callCount(), 2);
+  const response = await submit(store.recordFlight, makeFlight(playerA, low));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).otherFlights, 2);
+  assert.equal(fetch.mock.callCount(), 3);
 });
