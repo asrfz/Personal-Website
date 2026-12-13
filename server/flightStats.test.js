@@ -92,6 +92,10 @@ test("the production store sends only validated flight data and keeps credential
     const command = JSON.parse(options.body);
     assert.equal(command[0], "EVAL");
     assert.equal(command[2], 2);
+    assert.deepEqual(command.slice(3, 5), [
+      "skyline-after-dark:v1:flights",
+      "skyline-after-dark:v1:personal-bests",
+    ]);
     const { altitude, answers, playerId, completedAt, guess } = JSON.parse(
       command.at(-1),
     );
@@ -109,13 +113,38 @@ test("the production store sends only validated flight data and keeps credential
   });
 
   const store = createRedisFlightStore({
+    VERCEL_ENV: "production",
     KV_REST_API_URL: "https://ranking.example.test",
     KV_REST_API_TOKEN: "fixture-token",
   });
-  const response = await submit(store, {
+  const response = await submit(store.recordFlight, {
     ...makeFlight(playerA, low),
     guess: "private text",
   });
   assert.deepEqual(await response.json(), { otherPlayers: 2, percentile: 25 });
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test("preview uses separate Redis keys and the connection check only reads", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    const command = JSON.parse(options.body);
+    if (command[0] === "ZCARD") {
+      assert.deepEqual(command, ["ZCARD", "skyline-after-dark:preview:v1:personal-bests"]);
+      return Response.json({ result: 0 });
+    }
+    assert.equal(command[0], "EVAL");
+    assert.deepEqual(command.slice(3, 5), [
+      "skyline-after-dark:preview:v1:flights",
+      "skyline-after-dark:preview:v1:personal-bests",
+    ]);
+    return Response.json({ result: [0, 0, 0] });
+  });
+  const store = createRedisFlightStore({
+    VERCEL_ENV: "preview",
+    KV_REST_API_URL: "https://ranking.example.test",
+    KV_REST_API_TOKEN: "fixture-token",
+  });
+  assert.equal(await store.checkConnection(), true);
+  assert.equal((await submit(store.recordFlight, makeFlight(playerA, low))).status, 200);
+  assert.equal(fetch.mock.callCount(), 2);
 });

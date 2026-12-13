@@ -1,6 +1,3 @@
-const flightsKey = "skyline-after-dark:v1:flights";
-const personalBestsKey = "skyline-after-dark:v1:personal-bests";
-
 // Writing the result and reading the comparison are atomic. A retried flight
 // reuses its original result, and the score set contains one entry per browser.
 const recordScript = `
@@ -40,8 +37,14 @@ export function createRedisFlightStore(env = process.env) {
       ? [UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN]
       : [KV_REST_API_URL, KV_REST_API_TOKEN];
   if (!url || !token) return null;
+  const prefix =
+    env.VERCEL_ENV === "production"
+      ? "skyline-after-dark:v1"
+      : "skyline-after-dark:preview:v1";
+  const flightsKey = `${prefix}:flights`;
+  const personalBestsKey = `${prefix}:personal-bests`;
 
-  return async function recordFlight({ flightId, ...score }) {
+  async function command(args) {
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -49,7 +52,17 @@ export function createRedisFlightStore(env = process.env) {
         "Content-Type": "application/json",
       },
       signal: AbortSignal.timeout(5000),
-      body: JSON.stringify([
+      body: JSON.stringify(args),
+    });
+    if (!response.ok) throw new Error("Ranking store request failed");
+    const { result, error } = await response.json();
+    if (error) throw new Error("Ranking store command failed");
+    return result;
+  }
+
+  return {
+    async recordFlight({ flightId, ...score }) {
+      const result = await command([
         "EVAL",
         recordScript,
         2,
@@ -57,13 +70,13 @@ export function createRedisFlightStore(env = process.env) {
         personalBestsKey,
         flightId,
         JSON.stringify({ ...score, completedAt: new Date().toISOString() }),
-      ]),
-    });
-    if (!response.ok) throw new Error("Ranking store request failed");
-    const { result, error } = await response.json();
-    if (error) throw new Error("Ranking store command failed");
-    if (result === null) return null;
-    const [otherPlayers, lower, tied] = result;
-    return { otherPlayers, lower, tied };
+      ]);
+      if (result === null) return null;
+      const [otherPlayers, lower, tied] = result;
+      return { otherPlayers, lower, tied };
+    },
+    async checkConnection() {
+      return Number.isInteger(await command(["ZCARD", personalBestsKey]));
+    },
   };
 }
