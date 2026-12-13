@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { answerTier, answerTiers, findAnswer, prompts } from "./diveData.js";
+import { formatPercentile, submitFlight } from "./flightRanking.js";
 import NightFlightScene from "./NightFlightScene.jsx";
 import {
   earthAltitudeCutoff,
@@ -20,6 +21,10 @@ const initialFlight = { altitude: 0, destination: flightStart };
 const tierRevealTime = 1250;
 const questionExitTime = 155;
 const formatAltitude = (altitude) => altitude.toLocaleString() + " m";
+const newRankedFlight = () => ({
+  answers: Array(prompts.length).fill(null),
+  pending: false,
+});
 
 export default function PortfolioDive({ open, onClose, onOpenSection }) {
   const dialog = useRef(null);
@@ -30,6 +35,8 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
   const resumeQuestions = useRef(null);
   const exitTimer = useRef(null);
   const questionTimer = useRef(null);
+  const rankedFlight = useRef(null);
+  rankedFlight.current ??= newRankedFlight();
   const [leaving, setLeaving] = useState(false);
   const [advancing, setAdvancing] = useState(false);
   const [index, setIndex] = useState(0);
@@ -40,6 +47,7 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
   const [found, setFound] = useState(0);
   const [movingAnswer, setMovingAnswer] = useState(null);
   const [lookingDown, setLookingDown] = useState(false);
+  const [ranking, setRanking] = useState(null);
 
   const prompt = prompts[index];
   const finished = !prompt;
@@ -146,6 +154,8 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
     setFlight(initialFlight);
     setFound(0);
     setMovingAnswer(null);
+    rankedFlight.current = newRankedFlight();
+    setRanking(null);
   }
 
   function planFlight(points) {
@@ -171,6 +181,7 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
       return;
     }
     setFound((count) => count + 1);
+    rankedFlight.current.answers[index] = match.name;
     setMovingAnswer({
       answer: match,
       skipped: false,
@@ -182,6 +193,25 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
     if (!movingAnswer) return;
     setResult(movingAnswer);
     setMovingAnswer(null);
+    if (index === prompts.length - 1 && found) saveRanking();
+  }
+
+  async function saveRanking() {
+    const flight = rankedFlight.current;
+    if (flight.pending || flight.saved) return;
+    flight.pending = true;
+    setRanking({ status: "loading" });
+    try {
+      const comparison = await submitFlight(flight);
+      flight.saved = true;
+      if (rankedFlight.current === flight) {
+        setRanking({ status: "ready", ...comparison });
+      }
+    } catch {
+      if (rankedFlight.current === flight) setRanking({ status: "error" });
+    } finally {
+      flight.pending = false;
+    }
   }
 
   function skip() {
@@ -247,6 +277,10 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
                       </li>
                     ))}
                   </ol>
+                  <p>
+                    Rankings save recognized answers and an anonymous browser
+                    ID.
+                  </p>
                 </div>
               </details>
               <button
@@ -347,6 +381,48 @@ export default function PortfolioDive({ open, onClose, onOpenSection }) {
                     Earth.
                   </p>
                 )}
+                <div className="portfolio-dive__ranking">
+                  <p className="portfolio-dive__ranking-label">
+                    All-time ranking
+                  </p>
+                  <div role="status">
+                    {!found ? (
+                      <p>Get an answer right to join the ranking.</p>
+                    ) : ranking?.status === "ready" ? (
+                      ranking.otherPlayers ? (
+                        <>
+                          <strong>
+                            {formatPercentile(ranking.percentile)}
+                          </strong>
+                          <p>
+                            Compared with{" "}
+                            {ranking.otherPlayers.toLocaleString()} other{" "}
+                            {ranking.otherPlayers === 1 ? "player" : "players"},
+                            using one best score per browser.
+                          </p>
+                        </>
+                      ) : (
+                        <p>
+                          Your score is saved. There are no other players to
+                          compare yet.
+                        </p>
+                      )
+                    ) : ranking?.status === "error" ? (
+                      <p>All-time ranking is unavailable right now.</p>
+                    ) : (
+                      <p>Comparing your score…</p>
+                    )}
+                  </div>
+                  {ranking?.status === "error" && (
+                    <button
+                      type="button"
+                      className="portfolio-dive__text-button"
+                      onClick={saveRanking}
+                    >
+                      Retry ranking
+                    </button>
+                  )}
+                </div>
                 <div className="portfolio-dive__actions">
                   <button
                     type="button"
