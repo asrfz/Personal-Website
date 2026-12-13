@@ -22,3 +22,9 @@ npm install
 | `npm run dev`  | Dev server (hot reload)   |
 | `npm run build`| Production build → `dist/`|
 | `npm run preview` | Serves `dist` locally  |
+
+## Skyline After Dark rankings
+
+Local development stores completed flights in the ignored `.skyline-local/` directory. Production uses a Vercel Function with an Upstash Redis database. Connect the database to the production environment with `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or the Marketplace-provided `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Use a separate database for previews.
+
+Rankings compare each flight against the best completed score from each other browser. A flight saves only canonical matched answers, its score and completion time, and randomly assigned browser and flight IDs. Ties count halfway in the percentile. Flights with zero correct answers are excluded.
