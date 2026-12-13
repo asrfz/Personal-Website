@@ -1,0 +1,1476 @@
+.portfolio-dive-launch {
+  position: absolute;
+  top: max(26px, env(safe-area-inset-top));
+  left: max(28px, env(safe-area-inset-left));
+  z-index: 30;
+  padding: 10px 16px;
+  border: 1px solid #a6ead074;
+  border-radius: 999px;
+  background: #0c1020c9;
+  color: #ddf8ef;
+  font:
+    600 14px/1.35 Manrope,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.portfolio-dive-launch:hover {
+  background: #1d3438;
+  border-color: #a8e7ce;
+}
+
+.portfolio-dive-launch:focus-visible,
+.portfolio-dive :is(button, input, summary):focus-visible {
+  outline: 2px solid #bcf0d9;
+  outline-offset: 3px;
+}
+
+html:has(.portfolio-dive[open]),
+body:has(.portfolio-dive[open]) {
+  overflow: hidden;
+}
+
+.portfolio-dive {
+  --dive-border: #a1b8c94d;
+  --dive-muted: #b3bdc6;
+  --tier-accent: #c9dbee;
+  --question-surface: #171c22f8;
+  --question-divider: #7b86924a;
+  --question-accent: #f1ce84;
+  --panel-ease: cubic-bezier(0.2, 0.76, 0.28, 1);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #edf2ff;
+  font:
+    400 16px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  overscroll-behavior: contain;
+  scrollbar-color: #65789f #111727;
+}
+
+.portfolio-dive::backdrop {
+  background: transparent;
+}
+
+.portfolio-dive :is(h2, h3, h4, p) {
+  margin: 0;
+}
+.portfolio-dive button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.portfolio-dive__shell {
+  --card-offset: clamp(42px, calc(33svh - 65px), 285px);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+  padding: max(23px, env(safe-area-inset-top)) clamp(24px, 4vw, 62px)
+    max(28px, env(safe-area-inset-bottom));
+  animation: dive-fade-in 460ms cubic-bezier(0.22, 0.73, 0.34, 1);
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.portfolio-dive[data-leaving="true"] .portfolio-dive__shell {
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+}
+
+.portfolio-dive__header {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  z-index: 4;
+}
+
+.portfolio-dive h2 {
+  font:
+    400 clamp(28px, 3vw, 39px) / 1 "Bebas Neue",
+    Impact,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+.portfolio-dive__header-actions {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 10px;
+}
+
+.portfolio-dive__guide summary,
+.portfolio-dive__header .portfolio-dive__text-button {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 7px 12px;
+  border: 1px solid var(--dive-border);
+  border-radius: 9px;
+  background: #0b1724bf;
+  color: #e1ebf6;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.portfolio-dive__guide summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.portfolio-dive__guide summary::-webkit-details-marker {
+  display: none;
+}
+
+.portfolio-dive__guide[open] summary,
+.portfolio-dive__guide summary:hover,
+.portfolio-dive__header .portfolio-dive__text-button:hover {
+  border-color: #a2d3cb85;
+  background: #152839;
+}
+
+.portfolio-dive__tier-guide {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(312px, calc(100vw - 36px));
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid var(--question-divider);
+  border-radius: 6px;
+  background: var(--question-surface);
+  box-shadow: 0 14px 34px #02051080;
+  animation: question-arrival 200ms ease-out both;
+}
+
+.portfolio-dive__tier-guide p {
+  padding: 7px 5px;
+  color: var(--dive-muted);
+  font-size: 13px;
+}
+
+.portfolio-dive__tier-guide ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portfolio-dive__guide li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 7px 5px;
+  color: var(--tier-accent);
+  font-size: 13px;
+}
+
+.portfolio-dive__guide li + li {
+  border-top: 1px solid #a1b8c926;
+}
+.portfolio-dive__guide li > span:last-child {
+  color: var(--dive-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-dive [data-tier="hop"] {
+  --tier-accent: #ffc9ab;
+}
+.portfolio-dive [data-tier="cloudbreak"] {
+  --tier-accent: #aee5f8;
+}
+.portfolio-dive [data-tier="aurora"] {
+  --tier-accent: #bcefc8;
+}
+.portfolio-dive [data-tier="starlight"] {
+  --tier-accent: #ffe1a0;
+}
+
+.portfolio-dive__tier-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #080d15bd;
+  pointer-events: none;
+  animation: tier-screen var(--reveal-time) ease both;
+}
+
+.portfolio-dive__tier-card {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 555px);
+  padding: clamp(26px, 7vh, 62px) clamp(20px, 5vw, 54px);
+  border: 1px solid var(--question-divider);
+  border-block-start: 2px solid var(--tier-accent);
+  border-radius: 7px;
+  background: var(--question-surface);
+  box-shadow: 0 22px 55px #020611aa;
+  color: #f5f7ff;
+  text-align: center;
+  animation: tier-card 360ms var(--panel-ease) both;
+}
+
+.portfolio-dive__tier-meter {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 19px;
+}
+
+.portfolio-dive__tier-meter i {
+  width: clamp(17px, 4vw, 32px);
+  height: 4px;
+  border-radius: 5px;
+  background: #56617a70;
+}
+
+.portfolio-dive__tier-meter [data-lit="true"] {
+  background: var(--tier-accent);
+  animation: tier-tick 260ms cubic-bezier(0.19, 0.62, 0.42, 1) both;
+}
+
+.portfolio-dive__tier-meter i:nth-child(2) {
+  animation-delay: 65ms;
+}
+.portfolio-dive__tier-meter i:nth-child(3) {
+  animation-delay: 130ms;
+}
+.portfolio-dive__tier-meter i:nth-child(4) {
+  animation-delay: 195ms;
+}
+
+.portfolio-dive__tier-card .portfolio-dive__tier-title {
+  color: var(--tier-accent);
+  font:
+    400 clamp(52px, 11vw, 88px) / 0.98 "Bebas Neue",
+    Impact,
+    sans-serif;
+  letter-spacing: 0.045em;
+}
+
+.portfolio-dive__tier-card .portfolio-dive__tier-answer {
+  margin-top: 13px;
+  font-size: clamp(16px, 3.4vw, 23px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.portfolio-dive__tier-card .portfolio-dive__tier-points {
+  margin-top: 10px;
+  color: var(--tier-accent);
+  font-size: clamp(20px, 5vw, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tier-screen {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  82% {
+    opacity: 1;
+  }
+}
+
+@keyframes tier-card {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tier-tick {
+  from {
+    opacity: 0.18;
+    transform: scaleX(0.36);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.portfolio-dive__game,
+.portfolio-dive__climbing {
+  grid-area: 2 / 1;
+  place-self: start start;
+  min-width: 0;
+  margin: var(--card-offset) 0 0;
+  border: 1px solid var(--question-divider);
+  border-radius: 6px;
+  background: var(--question-surface);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 200ms ease,
+    transform 280ms var(--panel-ease),
+    visibility 0s 280ms;
+}
+
+.portfolio-dive__game[data-visible="true"],
+.portfolio-dive__climbing[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+@starting-style {
+  .portfolio-dive__game[data-visible="true"] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.portfolio-dive__game {
+  z-index: 3;
+  width: min(100%, 446px);
+  padding: 16px 20px 12px;
+  border-block-start: 2px solid var(--question-accent);
+  box-shadow: 0 14px 36px #02060b63;
+}
+
+.portfolio-dive__resume {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(30px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.portfolio-dive__progress {
+  position: relative;
+  color: var(--dive-muted);
+  font:
+    500 11px / 1.35 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+
+.portfolio-dive__progress [aria-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.portfolio-dive progress {
+  --round-width: calc(100% / var(--question-count));
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 10px;
+  appearance: none;
+  border: 0;
+  overflow: hidden;
+  background: #414a54;
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 calc(var(--round-width) - 4px),
+    transparent calc(var(--round-width) - 4px) var(--round-width)
+  );
+}
+
+.portfolio-dive progress::-webkit-progress-bar {
+  background: #414a54;
+}
+.portfolio-dive progress::-webkit-progress-value {
+  background: var(--question-accent);
+  transition: width 320ms var(--panel-ease);
+}
+.portfolio-dive progress::-moz-progress-bar {
+  background: var(--question-accent);
+}
+
+.portfolio-dive__question {
+  margin-top: 15px;
+  text-align: left;
+  animation: question-arrival 280ms var(--panel-ease);
+  transition:
+    opacity var(--question-exit-time) ease,
+    transform var(--question-exit-time) ease;
+}
+
+.portfolio-dive__game[data-advancing="true"] .portfolio-dive__question {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+.portfolio-dive__question h3 {
+  color: #f5f6f7;
+  font-size: clamp(19px, 2.2vw, 24px);
+  line-height: 1.29;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.portfolio-dive__question h4 {
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.34;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.portfolio-dive :is(h3, h4)[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.portfolio-dive__question > p {
+  margin-top: 7px;
+  color: var(--dive-muted);
+  font-size: 14px;
+}
+
+.portfolio-dive__question form {
+  margin-top: 16px;
+}
+
+.portfolio-dive__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.portfolio-dive__field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #5b6570;
+  border-radius: 4px;
+  background: #11151a;
+  color: #f2f4f6;
+  font: inherit;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.portfolio-dive__field input:focus {
+  border-color: var(--question-accent);
+  background: #151a20;
+  outline: 1px solid var(--question-accent);
+  outline-offset: 0;
+}
+
+.portfolio-dive__field input::placeholder {
+  color: #9ca8b4;
+}
+
+.portfolio-dive__primary,
+.portfolio-dive__text-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.portfolio-dive__primary {
+  min-height: 46px;
+  padding-inline: 15px;
+  background: var(--question-accent);
+  color: #1a1711;
+  transition:
+    background 160ms ease,
+    transform 160ms ease,
+    color 160ms ease;
+}
+
+.portfolio-dive__primary:not(:disabled):hover {
+  background: #ffe4a7;
+}
+
+.portfolio-dive__primary:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.portfolio-dive__primary:disabled {
+  border-color: #56616b;
+  background: #303943;
+  color: #c3cbd4;
+  cursor: default;
+}
+
+.portfolio-dive__text-button {
+  background: transparent;
+  color: var(--dive-muted);
+}
+
+.portfolio-dive__text-button:hover {
+  color: #f5f6f7;
+}
+
+.portfolio-dive__skip {
+  display: block;
+  margin-inline-start: auto;
+  padding-inline: 0;
+  font-size: 13px;
+}
+
+.portfolio-dive__question form .portfolio-dive__error {
+  margin-top: 8px;
+  color: #ffb5b2;
+  font-size: 13px;
+}
+
+.portfolio-dive__feedback {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--question-divider);
+}
+
+.portfolio-dive__climbing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3;
+  max-width: 100%;
+  padding: 11px 14px;
+  border-inline-start: 2px solid var(--tier-accent);
+  color: var(--tier-accent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.portfolio-dive__pulse {
+  flex: none;
+  width: 26px;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tier-accent) 26%, transparent);
+}
+
+.portfolio-dive__pulse::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--tier-accent);
+}
+
+.portfolio-dive__climbing[data-visible="true"] .portfolio-dive__pulse::before {
+  animation: dive-pulse 1000ms ease-in-out infinite alternate;
+}
+
+.portfolio-dive__tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-bottom: 6px;
+  color: var(--tier-accent);
+}
+
+.portfolio-dive__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    500 11px / 1.4 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.portfolio-dive__tier-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--tier-accent);
+}
+
+.portfolio-dive__gain {
+  font:
+    600 12px / 1.4 ui-monospace,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-dive__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 5px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+
+@keyframes dive-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes question-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dive-pulse {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (max-width: 896px) {
+  .portfolio-dive-launch {
+    position: static;
+    margin-top: 10px;
+    min-height: 44px;
+  }
+}
+
+.flight-scenery {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 70% 95%,
+    #2b2450,
+    #111529 64%,
+    #090d1b
+  );
+}
+
+.flight-scenery__stars,
+.flight-scenery__camera,
+.flight-scenery__backdrop,
+.flight-scenery__city,
+.flight-scenery__street,
+.flight-scenery__aurora,
+.flight-scenery__clouds,
+.flight-scenery__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.flight-scenery__stars {
+  background: url("/starsandconstellations.png") center / cover;
+  opacity: var(--stars-opacity, 0.19);
+  inset: -175px 0 0;
+  transform: translateY(var(--stars-y, 0px));
+}
+
+.flight-scenery__camera {
+  inset: -8px;
+  translate: var(--look-x, 0px) var(--look-y, 0px);
+  transition: translate 320ms ease-out;
+}
+
+.flight-scenery__camera:has(.toronto-world[data-ready="true"]) {
+  translate: none;
+}
+
+.flight-scenery__clouds,
+.flight-scenery__aurora,
+.flight-tower-frame,
+.flight-visual__perch,
+.flight-visual__firefly {
+  transition:
+    visibility 0s linear 240ms,
+    opacity 240ms ease;
+}
+
+.flight-scenery:has(.toronto-world[data-ready="true"])
+  > :is(.flight-scenery__aurora, .flight-scenery__clouds),
+.portfolio-dive__shell:has(.toronto-world[data-ready="true"])
+  :is(.flight-visual__perch, .flight-visual__firefly, .flight-tower-frame) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.toronto-world {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.toronto-world[data-ready="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.toronto-world[data-interactive="true"] {
+  pointer-events: auto;
+}
+
+.toronto-world[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.toronto-world:focus-visible {
+  outline: 2px solid #c7e9ff;
+  outline-offset: -12px;
+}
+
+.toronto-world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toronto-world__hint {
+  position: absolute;
+  top: max(76px, calc(env(safe-area-inset-top) + 59px));
+  left: clamp(27px, 4.8vw, 74px);
+  padding: 6px 10px;
+  border: 1px solid #b6c3e138;
+  border-radius: 6px;
+  background: #10162cbb;
+  color: #e2e9fa;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.flight-visual__instrument {
+  inset: 80px max(35px, 4vw) auto auto;
+  width: 140px;
+}
+
+.flight-visual__altitude strong {
+  font-size: 40px;
+}
+
+.flight-scenery__backdrop {
+  background: center / cover no-repeat;
+  opacity: 0;
+}
+
+.flight-scenery__earth {
+  transform-origin: 50% 74%;
+  mask-image: linear-gradient(transparent, #000 23%);
+  transition:
+    translate 780ms ease-in-out,
+    scale 780ms ease-in-out;
+}
+
+.flight-scenery__earth[data-load="true"] {
+  background-image: url("/night-flight-earth.jpg");
+}
+
+.flight-scenery__aerial[data-load="true"] {
+  background-image: url("/night-flight-toronto-above.jpg");
+  background-position: 51.5% center;
+}
+
+.flight-scenery__ontario[data-load="true"] {
+  background-image: url("/night-flight-ontario.jpg");
+  background-position: 47% center;
+}
+
+.flight-scenery__globe[data-load="true"] {
+  background-image: url("/night-flight-globe.webp");
+  background-position-y: 67%;
+  background-size: min(74vh, 86vw) auto;
+}
+
+.portfolio-dive__shell[data-looking-down="true"] .flight-scenery__earth {
+  translate: 0 -8svh;
+  scale: 1.4;
+}
+
+.flight-scenery__city {
+  --distant-tower-x: 70%;
+  --distant-tower-soft: 3.5%;
+  --distant-tower-core: 2%;
+  background: url("/night-flight-toronto.jpg") center bottom / cover no-repeat;
+  transform-origin: 77% 75%;
+  mask-image:
+    linear-gradient(
+      transparent calc(var(--skyline-mask, 5%) - 17%),
+      #000 var(--skyline-mask, 5%)
+    ),
+    linear-gradient(
+      90deg,
+      #000 calc(var(--distant-tower-x) - var(--distant-tower-soft)),
+      rgb(0 0 0 / var(--distant-tower-opacity, 1))
+        calc(var(--distant-tower-x) - var(--distant-tower-core))
+        calc(var(--distant-tower-x) + var(--distant-tower-core)),
+      #000 calc(var(--distant-tower-x) + var(--distant-tower-soft))
+    );
+  mask-composite: intersect;
+}
+
+.flight-scenery__street {
+  transform-origin: 82% 72%;
+}
+
+.flight-street {
+  --street-center: 50%;
+  position: absolute;
+  bottom: 0;
+  left: var(--street-center);
+  width: max(100%, calc(100cqh * 16 / 9));
+  height: max(100%, calc(100cqw * 9 / 16));
+  translate: calc(-1 * var(--street-center)) 0;
+  isolation: isolate;
+  background: url("/night-flight-sankofa-square.jpg") center / 100% 100%
+    no-repeat;
+}
+
+.flight-street__screen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      121deg,
+      transparent 32%,
+      #fea7646e 43%,
+      #f35df18c 50%,
+      #6aecff94 57%,
+      transparent 65%
+    )
+    0 0 / 220% 100%;
+  mix-blend-mode: screen;
+  animation: screen-sweep 6s linear infinite;
+}
+
+.flight-street__screen--left {
+  clip-path: polygon(
+    5% 0,
+    23% 0,
+    36.4% 22%,
+    36.4% 40.2%,
+    30% 37%,
+    10% 28%,
+    4% 25%
+  );
+}
+
+.flight-street__screen--right {
+  clip-path: polygon(
+    81.6% 25%,
+    88% 22%,
+    100% 16.8%,
+    100% 36.1%,
+    87.8% 42.7%,
+    81.6% 46%
+  );
+  animation-delay: -2.7s;
+}
+
+.flight-street__screen--middle {
+  clip-path: polygon(40.9% 30%, 43.7% 32.5%, 44% 50.8%, 41% 47.3%);
+  animation-delay: -4.1s;
+}
+
+@keyframes screen-sweep {
+  0% {
+    background-position: 130% 0;
+    opacity: 0;
+  }
+  22%,
+  67% {
+    opacity: 0.67;
+  }
+  100% {
+    background-position: -105% 0;
+    opacity: 0;
+  }
+}
+
+.flight-street__signal {
+  position: absolute;
+  inset: 37.75% auto auto 58.9%;
+  width: 0.89%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff6736;
+  box-shadow: 0 0 14px 4px #ff6815aa;
+  opacity: 0;
+  animation: signal-change 14s steps(1, end) infinite;
+}
+
+@keyframes signal-change {
+  64%,
+  86% {
+    opacity: 0.9;
+  }
+  0%,
+  93% {
+    opacity: 0;
+  }
+}
+
+.flight-street::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    radial-gradient(ellipse at 21% 63%, #ff379029, transparent 36%),
+    radial-gradient(ellipse at 78% 81%, #58e2ff2d, transparent 39%);
+  mix-blend-mode: screen;
+  animation: square-glow 5.8s ease-in-out infinite alternate;
+}
+
+.flight-scenery__street[data-in-view="false"] .flight-street :is(i),
+.flight-scenery__street[data-in-view="false"] .flight-street::after {
+  animation-play-state: paused;
+}
+
+@keyframes square-glow {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+.flight-scenery__aurora {
+  inset: -12% -12% 23%;
+  opacity: var(--aurora-opacity, 0);
+  background:
+    radial-gradient(ellipse at 72% 51%, #78d4a967, transparent 18%),
+    radial-gradient(ellipse at 61% 60%, #47aabf5e, transparent 25%),
+    radial-gradient(ellipse at 37% 45%, #9872e68c, transparent 32%);
+  filter: blur(20px);
+  transform: rotate(-13deg) skewX(-17deg);
+}
+
+.flight-scenery__clouds {
+  transform: translateY(var(--cloud-y, 0%));
+  opacity: var(--cloud-opacity, 0);
+}
+
+.flight-scenery__clouds i {
+  position: absolute;
+  bottom: 6%;
+  left: -12%;
+  width: 93%;
+  height: 27%;
+  background:
+    radial-gradient(ellipse at 38% 62%, #827aa366, transparent 52%),
+    radial-gradient(ellipse at 57% 48%, #a49abb63, transparent 58%),
+    radial-gradient(ellipse at 70% 75%, #62597c83, transparent 66%),
+    radial-gradient(ellipse at 26% 53%, #504b7a82, transparent 48%);
+  filter: blur(12px);
+  animation: cloud-drift 23s ease-in-out infinite alternate;
+}
+
+.flight-scenery__clouds i:nth-child(2) {
+  bottom: 9%;
+  left: auto;
+  right: -22%;
+  width: 81%;
+  transform: rotate(8deg);
+  animation-delay: -12s;
+}
+
+.flight-scenery__clouds i:nth-child(3) {
+  bottom: 25%;
+  left: 18%;
+  width: 71%;
+  height: 17%;
+  opacity: 0.55;
+  animation-delay: -6s;
+}
+
+@keyframes cloud-drift {
+  to {
+    translate: 8vw 1.4vh;
+  }
+}
+
+.flight-scenery__shade {
+  background: linear-gradient(#080c1b73, transparent 23% 66%, #0a0b1c50);
+}
+
+.flight-tower-frame {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flight-tower-frame:has(.flight-tower[data-occluding="true"]) {
+  z-index: 2;
+}
+
+.flight-tower {
+  position: absolute;
+  left: 70.5%;
+  top: 51%;
+  width: clamp(305px, 42vw, 700px);
+  height: auto;
+  translate: -50% -50%;
+  transform-origin: 50% 48%;
+  opacity: 0;
+  animation: tower-light-cycle 11.2s ease-in-out infinite;
+}
+
+.flight-tower img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+
+.flight-tower::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 55svh;
+  background: url("/night-flight-tower.webp") bottom center / 100% 2400%
+    no-repeat;
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+
+@keyframes tower-light-cycle {
+  0%,
+  100% {
+    filter: sepia(0.34) hue-rotate(155deg) saturate(1.9)
+      drop-shadow(0 0 22px #55a8fd52);
+  }
+  25% {
+    filter: sepia(0.34) hue-rotate(220deg) saturate(1.9)
+      drop-shadow(0 0 22px #a45dfe46);
+  }
+  50% {
+    filter: sepia(0.34) hue-rotate(301deg) saturate(1.9)
+      drop-shadow(0 0 22px #f36e8b46);
+  }
+  75% {
+    filter: sepia(0.34) hue-rotate(102deg) saturate(1.9)
+      drop-shadow(0 0 22px #55dcb94a);
+  }
+}
+
+.flight-visual {
+  --roost-x: 83%;
+  --roost-y: 83%;
+  --firefly-width: clamp(122px, 13vw, 201px);
+  --cruise-lift: clamp(72px, 17vh, 161px);
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.flight-visual__perch {
+  position: absolute;
+  top: var(--roost-y);
+  left: var(--roost-x);
+  width: clamp(98px, 11vw, 164px);
+  height: 7px;
+  transform: translate(-32%, var(--perch-y, 0px));
+  opacity: var(--perch-opacity, 1);
+  border-top: 1px solid #9193b2;
+  border-radius: 4px;
+  background: linear-gradient(#44405b, #232236);
+  box-shadow: 0 2px 10px #0c102cbb;
+}
+
+.flight-visual__perch::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 24%;
+  right: 16%;
+  height: 20px;
+  border-inline: 5px solid #44425e;
+  mask-image: linear-gradient(#000, transparent);
+}
+
+.flight-visual__firefly {
+  position: absolute;
+  top: var(--roost-y);
+  left: calc(var(--roost-x) + var(--route-x, 0) * 16%);
+  width: var(--firefly-width);
+  transform: translate(
+    calc(-50% + var(--firefly-x, 0px)),
+    calc(-87% + var(--firefly-y, 0px) - var(--cruise-lift) * var(--launch, 0))
+  );
+}
+
+.flight-firefly {
+  position: relative;
+  aspect-ratio: 1.45;
+  transform: rotate(var(--firefly-pitch, 0deg)) scaleX(var(--firefly-facing, 1))
+    scale(var(--firefly-scale, 1));
+  filter: drop-shadow(0 9px 13px #09091f87);
+}
+
+.flight-firefly > i {
+  position: absolute;
+  display: block;
+}
+
+.flight-firefly__lantern {
+  top: 53%;
+  left: 15%;
+  width: 43%;
+  height: 35%;
+  border-radius: 55% 49% 43% 56%;
+  background: radial-gradient(
+    ellipse at 33% 36%,
+    #fff9d1 9%,
+    #ffd477 52%,
+    #b97444
+  );
+  box-shadow: 0 0 22px 7px #ffba595e;
+  transform: rotate(-12deg);
+  animation: firefly-glow 3s ease-in-out infinite;
+}
+
+.flight-firefly__body {
+  top: 43%;
+  left: 30%;
+  width: 40%;
+  height: 38%;
+  border-radius: 50%;
+  background: linear-gradient(152deg, #9a9ce4, #4d487e 67%, #302b58);
+  box-shadow: inset 1px 2px 3px #bbb7e291;
+  transform: rotate(-18deg);
+}
+
+.flight-firefly__wing {
+  top: 31%;
+  left: 10%;
+  width: 45%;
+  height: 28%;
+  border: 1px solid #c9fbff8a;
+  border-radius: 66% 30% 55% 42%;
+  background:
+    linear-gradient(11deg, transparent 46%, #b6eff688 48%, transparent 51%),
+    linear-gradient(164deg, #b0f6f1b5, #7989c477);
+  transform: rotate(17deg);
+  transform-origin: 90% 76%;
+}
+
+.flight-firefly__wing--far {
+  top: 21%;
+  left: 23%;
+  width: 42%;
+  opacity: 0.8;
+  transform: rotate(39deg) scaleY(0.85);
+}
+
+.flight-firefly__antennae {
+  top: 6%;
+  left: 55%;
+  width: 34%;
+  height: 34%;
+}
+
+.flight-firefly__antennae::before,
+.flight-firefly__antennae::after {
+  content: "";
+  position: absolute;
+  width: 34%;
+  height: 85%;
+  border-left: 2px solid #b7acd9;
+  border-top: 3px solid #ffe0a6;
+  border-radius: 50% 45% 0 0;
+  transform: rotate(-24deg);
+}
+
+.flight-firefly__antennae::after {
+  right: 12%;
+  transform: scaleX(-1) rotate(-31deg);
+}
+
+.flight-firefly__head {
+  top: 32%;
+  left: 49%;
+  width: 43%;
+  height: 49%;
+  border-radius: 46% 55% 49% 46%;
+  background:
+    radial-gradient(ellipse at 21% 69%, #f2a3c08f, transparent 23%),
+    radial-gradient(ellipse at 77% 65%, #f2a3c08f, transparent 21%),
+    linear-gradient(146deg, #d7c9f0 8%, #a297d9 55%, #716aae);
+  box-shadow: inset 1px 2px 3px #e6dafe91;
+}
+
+.flight-firefly__eyes {
+  top: 45%;
+  left: 56%;
+  width: 31%;
+  height: 17%;
+  animation: firefly-blink 6.4s infinite;
+}
+
+.flight-firefly__eyes::before,
+.flight-firefly__eyes::after {
+  content: "";
+  position: absolute;
+  width: 31%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 37% 29%, #fff9ed 0 14%, transparent 21%), #292545;
+}
+
+.flight-firefly__eyes::after {
+  right: 0;
+}
+
+.flight-firefly__smile {
+  top: 57%;
+  left: 65%;
+  width: 15%;
+  height: 13%;
+  border-bottom: 2px solid #32274f;
+  border-radius: 0 0 50% 50%;
+}
+
+.flight-visual[data-airborne="true"] .flight-firefly__wing {
+  animation: firefly-flutter 160ms ease-in-out alternate infinite;
+}
+
+.flight-visual[data-airborne="true"] .flight-firefly__wing--far {
+  animation-delay: -105ms;
+}
+
+@keyframes firefly-flutter {
+  from {
+    transform: rotate(-13deg) scaleY(0.8);
+  }
+  to {
+    transform: rotate(59deg) scaleY(1.08);
+  }
+}
+
+@keyframes firefly-glow {
+  50% {
+    box-shadow: 0 0 28px 10px #ffba5978;
+  }
+}
+
+@keyframes firefly-blink {
+  45%,
+  49% {
+    scale: 1 1;
+  }
+  47% {
+    scale: 1 0.12;
+  }
+}
+
+.flight-visual__instrument {
+  position: absolute;
+  text-shadow: 0 2px 12px #101229;
+}
+
+.flight-visual figcaption {
+  color: #eee0f4;
+  font-size: 13px;
+}
+
+.flight-visual__altitude {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #fff0e5;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 23px #e2abb378,
+    0 2px 12px #101229;
+}
+
+.flight-visual__altitude strong {
+  font-weight: 500;
+}
+
+.flight-visual__altitude span {
+  color: #f1d8e1;
+  font-size: 20px;
+}
+
+.flight-visual__track {
+  position: relative;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e1c3f880 0 1px,
+    #c1a4df5c 1px 20%
+  );
+}
+
+.flight-visual__track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--flight-progress, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f0b6a3, #c8c2ff);
+  box-shadow: 0 0 8px #ceaee3aa;
+}
+
+@media (max-width: 980px) {
+  .portfolio-dive__shell {
+    --card-offset: clamp(65px, calc(33svh - 57px), 265px);
+    padding: max(15px, env(safe-area-inset-top)) 16px
+      max(24px, env(safe-area-inset-bottom));
+  }
+
+  .toronto-world__hint {
+    top: max(69px, calc(env(safe-area-inset-top) + 54px));
+    left: 24px;
+  }
+
+  .portfolio-dive h2 {
+    font-size: clamp(23px, 6vw, 31px);
+  }
+
+  .portfolio-dive__game,
+  .portfolio-dive__climbing {
+    justify-self: center;
+  }
+
+  .portfolio-dive__game {
+    padding: 14px 15px 9px;
+  }
+
+  .portfolio-dive__question h3 {
+    font-size: clamp(18px, 4.6vw, 22px);
+  }
+
+  .flight-scenery__city {
+    --distant-tower-x: 40%;
+    --distant-tower-soft: 9%;
+    --distant-tower-core: 5.5%;
+    background-position-x: 79%;
+  }
+
+  .flight-street {
+    --street-center: 82%;
+  }
+
+  .flight-tower {
+    left: 54%;
+    top: 55%;
+    width: clamp(286px, 79vw, 510px);
+  }
+
+  .flight-visual {
+    --roost-x: 51%;
+    --roost-y: 65%;
+    --firefly-width: clamp(97px, 31vw, 174px);
+  }
+
+  .flight-visual__firefly {
+    left: calc(var(--roost-x) + var(--route-phone, 0) * 24%);
+    transform: translate(
+      calc(-50% + var(--firefly-x, 0px)),
+      calc(
+        -87% + var(--firefly-y, 0px) - 28svh * var(--launch, 0) +
+          var(--phone-bank-y, 0px)
+      )
+    );
+  }
+
+  .flight-visual__perch {
+    width: clamp(81px, 22vw, 114px);
+  }
+
+  .flight-visual__instrument {
+    inset: max(71px, calc(env(safe-area-inset-top) + 56px)) 16px auto auto;
+    width: min(34%, 135px);
+  }
+
+  .flight-visual__altitude strong {
+    font-size: 27px;
+  }
+
+  .flight-visual__altitude span {
+    font-size: 14px;
+  }
+
+  .flight-visual__track {
+    margin-top: 7px;
+  }
+}
+
+@media (max-width: 365px) {
+  .portfolio-dive__game {
+    padding-inline: 12px;
+  }
+  .portfolio-dive__header {
+    gap: 5px;
+  }
+  .portfolio-dive__header-actions {
+    gap: 5px;
+  }
+  .portfolio-dive h2 {
+    font-size: 21px;
+  }
+  .portfolio-dive__guide summary,
+  .portfolio-dive__header .portfolio-dive__text-button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-dive *,
+  .portfolio-dive *::before,
+  .portfolio-dive *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
