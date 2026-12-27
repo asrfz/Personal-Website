@@ -151,9 +151,30 @@ h1 { margin:0; color:#e1d9ce; font:italic 400 clamp(2.25rem,3.45vw,3.75rem)/1.12
 .story-reference--clipping:focus-visible .award-clipping {
   opacity:1;visibility:visible;transform:translate(-50%,0);
 }
+/* A quiet, real molecular structure on hover; no layout shift or autoplay
+   until the word receives pointer or keyboard focus. */
+.protac-reference {position:relative;display:inline-block;cursor:help;}
+.protac-preview {
+  position:absolute;z-index:40;right:0;bottom:calc(100% + .62rem);
+  width:clamp(245px,24vw,320px);background:#161514;
+  border:1px solid #a3987754;padding:3px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateY(4px);
+  transition:opacity .17s ease,transform .17s ease,visibility .17s;
+  box-shadow:0 7px 22px #0009;
+}
+.protac-preview video {display:block;width:100%;height:auto;aspect-ratio:480/284;}
+.protac-caption {
+  display:block;text-align:center;color:#b8afa0;
+  font:400 .71rem/1.5 var(--mono);padding:.15rem .35rem .3rem;
+}
+.protac-reference:hover .protac-preview,
+.protac-reference:focus-visible .protac-preview {
+  opacity:1;visibility:visible;transform:none;
+}
 /* Touch devices follow the link directly, with no hover clipping. */
 @media (max-width:850px), (hover:none), (pointer:coarse) {
-  .award-clipping {display:none!important;}
+  .award-clipping,.protac-preview {display:none!important;}
 }
 
 .story:not(.has-story) { display:flex; align-items:flex-end; justify-content:flex-end; }

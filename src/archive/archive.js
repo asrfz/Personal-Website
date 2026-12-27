@@ -22,7 +22,7 @@ const exhibits=[
     file:"waterloo.webp",rect:[443,229,340,362],mobileRect:[112,20,176,187],angle:1.65,position:"50% 0%",rim:0,bottom:0
   },
   {
-    id:"shopify",label:"Shopify — Machine Learning Engineering",title:"Montreal, QC",order:3,
+    id:"shopify",label:"Shopify — Machine Learning Engineering",title:"Montréal, QC",order:3,
     text:"In fall 2026, I interned as a Machine Learning Engineer\non Shopify’s Recommendations team.",
     file:"shopify.webp",rect:[733,182,510,309],mobileRect:[116,179,269,163],angle:1.8,position:"50% 65%",rim:1,bottom:1
   },
@@ -43,6 +43,7 @@ const exhibits=[
   {
     id:"ligara",label:"FaceTime — Ligara",title:"Ligara · FaceTime with cofounder",order:5,
     text:"I co-founded Ligara, a computational platform for predicting PROTAC candidates.\nWe were referred to a16z’s alpha fellowship and ranked a top 10% applicant to YC W27.",
+    links:[{phrase:"PROTAC",animation:true}],
     file:"ligara.webp",rect:[409,739,165,222],mobileRect:[20,468,102,137],angle:3.1,position:"50% 0%",rim:9,bottom:11,cropScale:1.14,cropOrigin:"46% top"
   },
   {
@@ -91,11 +92,47 @@ function renderStoryText(selected){
     .map(link=>({...link,index:text.indexOf(link.phrase)}))
     .filter(link=>link.index>=0)
     .sort((a,b)=>a.index-b.index);
+  body.querySelectorAll("video").forEach(video=>video.pause());
   body.replaceChildren();
   let offset=0;
   for(const link of refs){
     if(link.index<offset)continue;
     body.append(document.createTextNode(text.slice(offset,link.index)));
+    if(link.animation){
+      if(matchMedia("(min-width:851px) and (hover:hover) and (pointer:fine)").matches){
+        const trigger=document.createElement("span");
+        trigger.className="story-reference protac-reference";
+        trigger.tabIndex=0;
+        trigger.textContent=link.phrase;
+        trigger.setAttribute("aria-describedby","protac-caption");
+        const preview=document.createElement("span");
+        preview.className="protac-preview";
+        preview.setAttribute("role","tooltip");
+        const video=document.createElement("video");
+        video.src="/archive/assets/clippings/mz1-rotation.webm";
+        video.poster="/archive/assets/clippings/mz1-poster.webp";
+        video.muted=true;
+        video.loop=true;
+        video.playsInline=true;
+        video.preload="none";
+        video.setAttribute("aria-hidden","true");
+        const caption=document.createElement("span");
+        caption.id="protac-caption";
+        caption.className="protac-caption";
+        caption.textContent="MZ1 — PROTAC · PDB 5T35";
+        preview.append(video,caption);
+        trigger.append(preview);
+        const play=()=>{if(!matchMedia("(prefers-reduced-motion:reduce)").matches)video.play().catch(()=>{});};
+        const pause=()=>{if(!trigger.matches(":hover, :focus-visible"))video.pause();};
+        trigger.addEventListener("pointerenter",play);
+        trigger.addEventListener("pointerleave",pause);
+        trigger.addEventListener("focus",play);
+        trigger.addEventListener("blur",pause);
+        body.append(trigger);
+      }else body.append(document.createTextNode(link.phrase));
+      offset=link.index+link.phrase.length;
+      continue;
+    }
     const anchor=document.createElement("a");
     anchor.className="story-reference";
     anchor.textContent=link.phrase;
