@@ -8,42 +8,47 @@ inject();
  * Source photos remain unmodified; all framing, crops and angles are CSS.
  * Selecting a print raises THAT SAME element without changing its crop.
  */
-const W=1543,H=1057;
+const W=1543,H=1057,MW=400,MH=620;
 const exhibits=[
   {
     id:"portugal",label:"Portugal — travels",title:"Sintra, Portugal",order:8,
     text:"I love to travel and have visited 20 countries.\nI speak four languages fluently: English, Persian, French, and Spanish.",
-    file:"portugal.webp",rect:[220,178,285,429],angle:-3.4,position:"50% 50%",rim:5,bottom:5
+    file:"portugal.webp",rect:[211,177,285,429],mobileRect:[9,36,130,196],angle:-3.4,position:"50% 50%",rim:5,bottom:5
   },
   {
     id:"waterloo",label:"University of Waterloo — Biomedical Engineering",title:"Waterloo, ON",order:2,
     text:"I study Biomedical Engineering at the University of Waterloo (88% average, 3.9 GPA).\nI received the Co-op Student of the Year Award and Dr. Stanley F. Leavine Scholarship.",
-    file:"waterloo.webp",rect:[451,259,340,337],angle:1.65,position:"50% 0%",rim:0,bottom:0
+    links:[{phrase:"Co-op Student of the Year Award",href:"https://uwaterloo.ca/biomedical-engineering/news/bme-student-named-engineerings-2025-co-op-student-year",preview:"/archive/assets/clippings/waterloo-award.webp",previewPhoto:"/archive/assets/clippings/waterloo-award-photo.jpg"}],
+    file:"waterloo.webp",rect:[443,229,340,362],mobileRect:[112,20,176,187],angle:1.65,position:"50% 0%",rim:0,bottom:0
   },
   {
     id:"shopify",label:"Shopify — Machine Learning Engineering",title:"Montreal, QC",order:3,
     text:"In fall 2026, I interned as a Machine Learning Engineer\non Shopify’s Recommendations team.",
-    file:"shopify.webp",rect:[739,177,510,309],angle:1.8,position:"50% 65%",rim:1,bottom:1
+    file:"shopify.webp",rect:[733,182,510,309],mobileRect:[116,179,269,163],angle:1.8,position:"50% 65%",rim:1,bottom:1
   },
   {
     id:"publications",label:"Milwaukee conference — Publications",title:"Milwaukee, Wisconsin",order:4,
-    text:"I have contributed to two published papers.\nOne covers AI clinical decision support in primary care;\nthe other, 5G rail networks in Canada.",
-    file:"milwaukee.webp",rect:[266,587,324,264],angle:1.8,position:"50% 26%",rim:5,bottom:5
+    text:"I have contributed to two research papers.\nOne covers AI clinical decision support in primary care (preprint).\nThe other covers 5G rail networks in Canada.",
+    links:[
+      {phrase:"AI clinical decision support in primary care (preprint)",href:"https://preprints.jmir.org/preprint/119801"},
+      {phrase:"5G rail networks in Canada",href:"https://doi.org/10.1115/ICEF2025-164660"}
+    ],
+    file:"milwaukee.webp",rect:[253,581,344,276],mobileRect:[10,248,174,140],angle:1.8,position:"50% 26%",rim:5,bottom:5
   },
   {
     id:"basketball",label:"Basketball — Sports",title:"Markham, ON",order:6,
     text:"I play basketball, tennis, and table tennis.",
-    file:"basketball.webp",rect:[597,501,420,333],angle:3.1,position:"50% 0%",rim:10,bottom:43,cropScale:1.17,cropOrigin:"left top"
+    file:"basketball.webp",rect:[582,503,420,333],mobileRect:[99,361,277,220],angle:3.1,position:"50% 0%",rim:10,bottom:43,cropScale:1.17,cropOrigin:"left top"
   },
   {
     id:"ligara",label:"FaceTime — Ligara",title:"Ligara · FaceTime with cofounder",order:5,
     text:"I co-founded Ligara, a computational platform for predicting PROTAC candidates.\nWe were referred to a16z’s alpha fellowship and ranked a top 10% applicant to YC W27.",
-    file:"ligara.webp",rect:[428,749,165,222],angle:3.1,position:"50% 0%",rim:9,bottom:11,cropScale:1.14,cropOrigin:"46% top"
+    file:"ligara.webp",rect:[409,739,165,222],mobileRect:[20,468,102,137],angle:3.1,position:"50% 0%",rim:9,bottom:11,cropScale:1.14,cropOrigin:"46% top"
   },
   {
     id:"internships",label:"SickKids — Previous Internships",title:"Toronto, ON",order:7,
     text:"I previously interned at SickKids, Women’s College Hospital, and WSP.",
-    file:"internships.webp",rect:[847,443,184,239],angle:-2.8,position:"50% 50%",rim:1,bottom:1,cropScale:1.105,cropAngle:3.25
+    file:"internships.webp",rect:[847,443,184,239],mobileRect:[268,308,113,147],angle:-2.8,position:"50% 50%",rim:1,bottom:1,cropScale:1.105,cropAngle:3.25
   }
 ];
 
@@ -58,11 +63,75 @@ const buttons=new Map();
 let current=null;
 const defaultTitle=title.textContent,defaultBody=body.textContent;
 
-function setRect(el,[x,y,w,h]){
-  el.style.left=(x/W*100)+"%";
-  el.style.top=(y/H*100)+"%";
-  el.style.width=(w/W*100)+"%";
-  el.style.height=(h/H*100)+"%";
+function setRect(el,exhibit){
+  const [x,y,w,h]=exhibit.rect;
+  const [mx,my,mw,mh]=exhibit.mobileRect;
+  // Desktop coordinates are identical to the original artboard. Phone
+  // coordinates use an independent portrait composition, not a zoom.
+  for(const [name,value] of Object.entries({
+    "--photo-x":x/W*100+"%",
+    "--photo-y":y/H*100+"%",
+    "--photo-width":w/W*100+"%",
+    "--photo-height":h/H*100+"%",
+    "--mobile-x":mx/MW*100+"%",
+    "--mobile-y":my/MH*100+"%",
+    "--mobile-width":mw/MW*100+"%",
+    "--mobile-height":mh/MH*100+"%",
+    "--mobile-rim":exhibit.rim/w*mw/MW*100+"cqw",
+    "--mobile-bottom":exhibit.bottom/w*mw/MW*100+"cqw",
+    "--mobile-print-scale":mw/MW/(w/W)
+  }))el.style.setProperty(name,value);
+}
+
+// Build only the defined inline references as real keyboard-accessible
+// anchors, preserving the story's original spacing and plain text.
+function renderStoryText(selected){
+  const text=selected?.text??defaultBody;
+  const refs=(selected?.links??[])
+    .map(link=>({...link,index:text.indexOf(link.phrase)}))
+    .filter(link=>link.index>=0)
+    .sort((a,b)=>a.index-b.index);
+  body.replaceChildren();
+  let offset=0;
+  for(const link of refs){
+    if(link.index<offset)continue;
+    body.append(document.createTextNode(text.slice(offset,link.index)));
+    const anchor=document.createElement("a");
+    anchor.className="story-reference";
+    anchor.textContent=link.phrase;
+    anchor.href=link.href;
+    anchor.target="_blank";
+    anchor.rel="noopener noreferrer";
+    anchor.setAttribute("aria-label",link.phrase+" (opens in a new tab)");
+    if(link.preview){
+      anchor.classList.add("story-reference--clipping");
+      const clipping=document.createElement("span");
+      clipping.className="award-clipping";
+      clipping.setAttribute("aria-hidden","true");
+      const image=document.createElement("img");
+      image.src=link.preview;
+      image.alt="";
+      image.width=862;
+      image.height=269;
+      image.draggable=false;
+      image.className="award-headline";
+      clipping.append(image);
+      if(link.previewPhoto){
+        const photo=document.createElement("img");
+        photo.className="award-photo";
+        photo.src=link.previewPhoto;
+        photo.alt="";
+        photo.width=322;
+        photo.height=480;
+        photo.draggable=false;
+        clipping.append(photo);
+      }
+      anchor.append(clipping);
+    }
+    body.append(anchor);
+    offset=link.index+link.phrase.length;
+  }
+  body.append(document.createTextNode(text.slice(offset)));
 }
 
 function updateStory(id,{scroll=false}={}){
@@ -76,7 +145,7 @@ function updateStory(id,{scroll=false}={}){
     button.setAttribute("aria-pressed",String(active));
   });
   title.textContent=selected?.title??defaultTitle;
-  body.textContent=selected?.text??defaultBody;
+  renderStoryText(selected);
   locationLabel.hidden=!selected || selected.id==="ligara";
   storyContent.classList.remove("enter");
   void storyContent.offsetWidth;
@@ -100,7 +169,7 @@ for(const exhibit of exhibits){
   button.style.setProperty("--angle",exhibit.angle+"deg");
   button.style.setProperty("--rim",(exhibit.rim/W*100)+"cqw");
   button.style.setProperty("--bottom",(exhibit.bottom/W*100)+"cqw");
-  setRect(button,exhibit.rect);
+  setRect(button,exhibit);
   const windowPane=document.createElement("span");
   windowPane.className="print-window";
   const img=document.createElement("img");
@@ -131,31 +200,37 @@ document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&current){const previous=current;updateStory(null);buttons.get(previous)?.focus({preventScroll:true});}
 });
 
-/* A restrained monochrome, silver-grain wall texture. Point and broad
-   variation imitate an unlit photographic paper surface, not a red glow. */
+/* A flat black paper stock with microscopic, high-frequency tooth. No
+   cloudy lighting, gradients, or mottled low-frequency fields. */
 try {
   const canvas=document.createElement("canvas");
-  canvas.width=canvas.height=512;
+  const size=384;
+  canvas.width=canvas.height=size;
   const context=canvas.getContext("2d");
-  const data=context.createImageData(512,512);
+  const data=context.createImageData(size,size);
   let seed=27401;
   function next(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
-  const gridSize=16,field=Array.from({length:gridSize*gridSize},()=>next());
-  function coarse(x,y){
-    const gx=x/32,gy=y/32,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;
-    const at=(u,v)=>field[(v%gridSize)*gridSize+(u%gridSize)];
-    return (at(ix,iy)*(1-fx)+at(ix+1,iy)*fx)*(1-fy)+(at(ix,iy+1)*(1-fx)+at(ix+1,iy+1)*fx)*fy;
-  }
-  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
-    const i=(y*512+x)*4;
-    const grain=(next()+next()+next()-1.5)*10.5;
-    const glint=next()>.994?next()*8:0;
-    const value=Math.max(4,Math.min(43,Math.round(18+grain+(coarse(x,y)-.5)*7+glint)));
+  for(let i=0;i<data.data.length;i+=4){
+    const grain=(next()+next()+next()-1.5)*7;
+    const value=Math.max(7,Math.min(30,Math.round(16+grain)));
     data.data[i]=data.data[i+1]=data.data[i+2]=value;
     data.data[i+3]=255;
   }
   context.putImageData(data,0,0);
   document.documentElement.style.setProperty("--wall-grain",`url("${canvas.toDataURL("image/png")}")`);
+  // Separate silver-grain layer for the photographs, never resampled
+  // or permanently composited into the original asset.
+  const film=document.createElement("canvas");
+  film.width=film.height=192;
+  const fctx=film.getContext("2d");
+  const filmData=fctx.createImageData(192,192);
+  for(let i=0;i<filmData.data.length;i+=4){
+    const value=next()<.48?0:255;
+    filmData.data[i]=filmData.data[i+1]=filmData.data[i+2]=value;
+    filmData.data[i+3]=Math.round(18+next()*80);
+  }
+  fctx.putImageData(filmData,0,0);
+  document.documentElement.style.setProperty("--print-grain",`url("${film.toDataURL("image/png")}")`);
 }catch{}
 
 // Hand lettering on the basketball print.
@@ -202,43 +277,8 @@ drawing(buttons.get('basketball'),'graphite',420,43,(pen,line)=>{
 {
   let state=7701;
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
-  const ground=document.createElement('canvas');
-  ground.width=2360;ground.height=1500;ground.className='underpainting';
-  ground.setAttribute('aria-hidden','true');
-  const ctx=ground.getContext('2d');
-  ctx.scale(2,2);
-  // Broken pigment, with the denser part tucked behind a print.
-  function pigment(x,y,angle,length,width){
-    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
-    for(let i=0;i<width*4;i++){
-      const t=random(),v=width*t;
-      const falloff=Math.sin(t*Math.PI);
-      const start=random()*36;
-      const end=length*(.28+.42*falloff+.22*random()+.075*Math.sin(32*t));
-      const fade=ctx.createLinearGradient(0,0,end,0);
-      const ink=.027+.08*random();
-      fade.addColorStop(0,'rgba(199,197,183,'+ink+')');
-      fade.addColorStop(.55,'rgba(199,197,183,'+ink*.67+')');
-      fade.addColorStop(1,'rgba(199,197,183,0)');
-      ctx.strokeStyle=fade;ctx.lineWidth=.4+random()*1.6;
-      ctx.beginPath();
-      for(let u=start;u<end;u+=4){
-        const h=v+Math.sin(u*.018+t)*4+random()*.9;
-        if(random()<.18)ctx.moveTo(u,h);else ctx.lineTo(u,h);
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  pigment(225,330,2.68,217,122);
-  pigment(263,282,2.74,252,34);
-  pigment(825,449,-.35,343,128);
-  pigment(807,492,-.32,337,30);
-  pigment(410,202,-1.86,112,134);
-  gallery.prepend(ground);
-
   // Translucent torn paper strips; the tape travels with its photograph.
-  for(const id of ['shopify','publications']){
+  for(const id of ['shopify']){
     const strip=document.createElement('canvas');
     strip.className='tape';strip.setAttribute('aria-hidden','true');
     strip.width=500;strip.height=86;
