@@ -7,7 +7,9 @@ I designed the whole thing with Figma, and here is a sneak peek...take a look at
 
 ---
 
-I made this site using React and Vite. Run it locally, then ship the `dist` folder from `npm run build`.
+Built with Vite. The photographic archive is now the homepage, with original photographs, locally hosted fonts and artwork, and clickable stories. The earlier React portfolio and Skyline After Dark experience remain available at `/classic.html`.
+
+Run the site locally, then ship the `dist` folder from `npm run build`. On Vercel, keep the existing Vite framework settings, `npm run build` build command, `dist` output directory, and any ranking API environment variables. Both HTML entry points are included in the production build.
 
 ## Setup
 

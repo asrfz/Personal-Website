@@ -1,0 +1,203 @@
+@font-face { font-family:"Nastaliq Archive"; src:url("/archive/assets/fonts/nastaliq.ttf") format("truetype"); font-weight:400; font-display:swap; }
+@font-face { font-family:"Cormorant Archive"; src:url("/archive/assets/fonts/cormorant-garamond-italic.ttf") format("truetype"); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:"Bodoni Archive"; src:url("/archive/assets/fonts/bodoni-moda.ttf") format("truetype"); font-weight:400; font-display:swap; }
+@font-face { font-family:"DM Sans"; src:url("/archive/assets/fonts/dm-sans.ttf") format("truetype"); font-weight:400; font-display:swap; }
+@font-face { font-family:"DM Mono"; src:url("/archive/assets/fonts/dm-mono.ttf") format("truetype"); font-weight:400; font-display:swap; }
+:root {
+  color-scheme:dark;
+  --ink:#161112;
+  --paper:#e2ddd3;
+  --secondary:#bcb9b3;
+  --quiet:#a39f99;
+  --serif:"Bodoni Archive","Bodoni MT",Didot,Georgia,serif;
+  --sans:"DM Sans",Arial,Helvetica,sans-serif;
+  --mono:"DM Mono","Courier New",monospace;
+}
+* { box-sizing:border-box; }
+html { min-height:100%; background:var(--ink); }
+body {
+  margin:0;
+  background:var(--ink);
+  color:var(--paper);
+  font:1rem/1.58 var(--sans);
+  overflow-x:hidden;
+}
+/* Texture belongs to the wall only; original pixels are kept sharp. */
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:radial-gradient(ellipse at 44% 46%,transparent 24%,rgba(0,0,0,.25) 90%),linear-gradient(115deg,rgba(58,9,14,.13),rgba(39,7,10,.09)),var(--wall-grain,none);
+  background-repeat:no-repeat,no-repeat,repeat;
+  background-size:cover,cover,512px 512px;
+}
+button,a { -webkit-tap-highlight-color:transparent; }
+button { font:inherit; color:inherit; }
+button:focus-visible,a:focus-visible { outline:1px solid #d5d0c8; outline-offset:5px; }
+.viewport { position:relative; min-height:100svh; isolation:isolate; overflow:hidden; }
+.masthead { position:absolute; z-index:30; top:4.85%; left:5%; }
+h1 { margin:0; font:italic 400 clamp(2.35rem,3.85vw,4.15rem)/1.08 "Cormorant Archive", Georgia, serif; letter-spacing:-.035em; }
+#home { padding:0; background:none; border:0; cursor:pointer; text-align:left; font:inherit; letter-spacing:inherit; }
+#home:hover { color:#fff9ef; }
+/* All desktop print geometry is calibrated in a single 1543:1057 plane. */
+.photo-wall {
+  position:absolute; z-index:1;
+  width:min(100vw,calc(100svh * 1.51)); aspect-ratio:1543/1057;
+  max-width:1980px; top:50%; left:50%; transform:translate(-50%,-50%);
+  container-type:inline-size;
+}
+.exhibits { position:absolute; inset:0; }
+.photo {
+  appearance:none; display:block; position:absolute;
+  z-index:var(--order);
+  margin:0; padding:var(--rim);
+  padding-bottom:var(--bottom);
+  border:0; border-radius:0;
+  background:#bcbab1;
+  box-shadow:0 2px 7px #0008,0 0 0 .5px #ccc8bd16;
+  transform:rotate(var(--angle));
+  transform-origin:center;
+  filter:brightness(.71) saturate(.79) contrast(.97);
+  overflow:hidden;
+  cursor:pointer;
+  transition:filter .26s ease,transform .28s cubic-bezier(.2,.7,.25,1),box-shadow .28s ease;
+}
+.print-window { display:block; position:relative; width:100%; height:100%; overflow:hidden; background:#191919; }
+.print-window img {
+  display:block; width:100%; height:100%;
+  object-fit:cover;
+  transform:rotate(var(--crop-angle,0deg)) scale(var(--crop-scale,1));
+  pointer-events:none;
+  user-select:none;
+}
+.photo[data-exhibit="waterloo"],.photo[data-exhibit="internships"],.photo[data-exhibit="shopify"] { background:#777670; }
+.photo[data-exhibit="basketball"] { background:#aaa89f; }
+.photo[data-exhibit="basketball"] .print-window img { filter:brightness(.92); }
+.photo:hover,.photo:focus-visible {
+  filter:brightness(.99) saturate(.95) contrast(1.005);
+  outline:none;
+  box-shadow:0 3px 12px #000b,0 0 0 .5px #dedad13b;
+}
+.photo:focus-visible { outline:1px solid #dedad1; outline-offset:3px; }
+.exhibits.has-selection .photo:not(.is-selected) { filter:brightness(.55) saturate(.68) contrast(.97); }
+.exhibits.has-selection .photo:not(.is-selected):hover,.exhibits.has-selection .photo:not(.is-selected):focus-visible { filter:brightness(.99) saturate(.95) contrast(1.005); }
+.exhibits .photo.is-selected {
+  z-index:20;
+  transform:rotate(var(--angle)) translateY(-3px) scale(1.022);
+  filter:brightness(1.025) saturate(.96) contrast(1.005);
+  box-shadow:0 10px 28px #000a,0 1px 5px #000b,0 0 0 .5px #dedad138;
+}
+/* The selected print remains the original print. No separate modal, card,
+   duplicate image, automatic aspect-ratio change or recrop. */
+.story {
+  position:absolute; z-index:30;
+  right:5%; bottom:4.45%; width:min(45%,690px); height:8rem; text-align:right;
+  color:var(--secondary); background:none; padding:0; border:0;
+}
+.story h2 { margin:0 0 .4rem; color:var(--paper); font:400 clamp(1.25rem,1.8vw,1.9rem)/1.15 var(--serif); letter-spacing:-.035em; }
+.story-location { color:var(--quiet); font:400 .68rem/1.4 var(--mono); letter-spacing:.035em; display:block; margin-bottom:.28rem; }
+.story-location[hidden] { display:block; visibility:hidden; }
+.story p { margin:0; font-size:clamp(.88rem,1.08vw,1rem); line-height:1.45; max-width:none; white-space:pre-line; text-wrap:normal; }
+.story:not(.has-story) p { color:var(--quiet); }
+.story-content.enter { animation:story-in .23s ease-out both; }
+@keyframes story-in { from { opacity:.15; } to { opacity:1; } }
+.contact { position:absolute; z-index:30; left:5%; bottom:4.45%; display:flex; gap:1.45rem; align-items:center; }
+.contact a { color:var(--quiet); font:400 .83rem/1.5 var(--mono); text-decoration:none; transition:color .2s ease; }
+.contact a:hover { color:#fff9ef; text-decoration:underline; text-underline-offset:4px; }
+@media (max-width:1120px) and (min-width:851px) {
+  .photo-wall { left:47%; }
+  .story { width:47%; right:4%; bottom:4.45%; height:9.5rem; }
+}
+@media (max-width:850px), (max-height:540px) and (max-width:1100px) {
+  .viewport { display:flex; flex-direction:column; padding:1.65rem 1.35rem 1.5rem; min-height:100svh; }
+  .masthead { position:relative; top:auto; left:auto; }
+  h1 { font-size:clamp(2.25rem,9vw,3.7rem); }
+  .photo-wall { position:relative; top:auto; left:auto; transform:none; width:145%; margin:-4% 0 -5% -22.5%; flex:none; }
+  .story { position:relative; right:auto; bottom:auto; width:100%; max-width:100%; height:auto; min-height:10.5rem; text-align:left; margin:0; padding:1rem 0 .8rem; scroll-margin-top:1rem; }
+  .story h2 { font-size:1.55rem; }
+  .story p { font-size:.95rem; max-width:none; }
+  .contact { position:relative; left:auto; bottom:auto; margin-top:auto; padding:1rem 0 0; gap:1.35rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
+}
+
+.graphite {position:absolute;pointer-events:none;display:block}
+.graphite {width:100%;bottom:0;left:0}
+.photo::after {content:"";position:absolute;inset:0;pointer-events:none;background:var(--wall-grain);background-size:355px;mix-blend-mode:screen;opacity:.38;box-shadow:inset 0 0 1px #fff9}
+.photo:hover::after,.photo.is-selected::after {opacity:.09}
+.underpainting {position:absolute;left:9%;top:7.5%;width:76.5%;height:auto;pointer-events:none;opacity:.16;transition:opacity .4s ease}
+.has-selection .underpainting {opacity:.055}
+.photo {overflow:visible;background-color:#d4c7a9; background-image:linear-gradient(114deg,#61442226,transparent 23%,#fffcdf38 54%,transparent 78%,#51310f30),var(--wall-grain);background-blend-mode:normal,soft-light;box-shadow:0 3px 9px #0009,0 0 1px #f2e5c9}
+.photo[data-exhibit="basketball"] {background-color:#d1c6a9}
+.photo[data-exhibit="portugal"],.photo[data-exhibit="publications"] {padding:.6cqw}
+.photo[data-exhibit="shopify"] {padding:.29cqw;background-color:#c2b89e}
+.photo[data-exhibit="waterloo"] {padding:.12cqw;background-color:#9f967e}
+.print-window::after {content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 .65cqw #31281965,inset 0 0 2px #2519088c;background:linear-gradient(115deg,#dfcd8c0b,transparent 54%,#2219060a)}
+.tape {position:absolute;pointer-events:none;width:32%;top:-4.8%;left:58%;opacity:.8;transform:rotate(-5deg)}
+[data-exhibit="publications"] .tape {width:42%;left:-12%;top:5%;transform:rotate(-39deg);opacity:.77}
+@media (prefers-reduced-motion:reduce){.underpainting{transition:none}}
+.swallow {position:absolute;left:35%;top:10.2%;width:12.4%;height:auto;pointer-events:none;mix-blend-mode:screen;opacity:.62;transform:rotate(8deg);transition:opacity .35s ease}
+.has-selection + .swallow {opacity:.2}
+@media(max-width:850px){.swallow{width:14%;left:33%;top:7.5%}}
+.swallow {mask-image:url("/archive/assets/swallow.png");mask-size:100% 100%;mask-mode:luminance;opacity:.85}
+.olive {position:absolute;aspect-ratio:3/4;pointer-events:none;width:12%;left:65%;top:53%;opacity:.34;transform:rotate(9deg);filter:blur(.095cqw);transition:opacity .35s ease}
+.olive::before {content:"";position:absolute;inset:0;background:linear-gradient(42deg,transparent 7%,#e5e4df 47%,#e5e4df99 65%,transparent 96%);mask:url("/archive/assets/studies.png") right center / 200% 100% no-repeat;mask-mode:luminance}
+.has-selection ~ .olive {opacity:.075}
+@media(max-width:850px){.olive{width:14%;left:65.5%}}
+@media(prefers-reduced-motion:reduce){.olive{transition:none}}
+
+/* One translucent film backing behind the upper-right print. */
+.exhibits::before {
+  content:"";position:absolute;pointer-events:none;
+  left:56.1%;top:21.7%;width:32.6%;height:27.4%;
+  transform:rotate(-3.7deg);
+  border:1px solid rgb(194 200 191 / .15);
+  background:repeating-linear-gradient(0deg,#adb6ae0b 0 1px,transparent 1px 4px),
+    linear-gradient(160deg,#535b5738,#8a918a20 64%,#6469641a);
+  box-shadow:inset 0 0 1.3cqw #0004;
+  transition:opacity .35s ease;
+}
+.exhibits.has-selection::before {opacity:.4}
+.viewport::after {
+  content:"";position:absolute;pointer-events:none;inset:0;z-index:23;
+  background:repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 4px);
+  mask-image:linear-gradient(transparent 4%,#0009 18%,#000f 44%,#0007 73%,transparent 94%);
+}
+.photo-wall::after {
+  content:"";position:absolute;pointer-events:none;inset:0;z-index:22;
+  background:
+    linear-gradient(90deg,transparent 1%,#e3e6dd18 12%,#fff3 18%,transparent 37%) 0 36%,
+    linear-gradient(90deg,transparent 5%,#d7dbcb16 16%,transparent 27%) 0 calc(36% + 3px),
+    linear-gradient(90deg,transparent 51%,#b3bdb507 65%,#e8ebde2b 82%,transparent 98%) 0 45%,
+    linear-gradient(90deg,transparent 68%,#f3f3ea1a 88%,transparent 94%) 0 calc(45% + 4px),
+    linear-gradient(90deg,transparent 7%,#dddcd314 29%,transparent 47%) 0 74%;
+  background-size:100% 1px;background-repeat:no-repeat;
+  transition:opacity .35s ease;
+}
+.photo-wall:has(.has-selection)::after,.viewport:has(.has-selection)::after {opacity:.22}
+@media(max-width:850px){.exhibits::before{width:30%}}
+
+/* A faint silver-gelatin study of a single neuron, in the negative space. */
+.neuron {position:absolute;left:2.5%;top:38.2%;width:15%;height:auto;pointer-events:none;mix-blend-mode:screen;opacity:.52;mask-image:radial-gradient(ellipse at 50% 50%,#000 28%,#000b 52%,transparent 74%);transition:opacity .35s ease;transform:rotate(-12deg)}
+.has-selection ~ .neuron {opacity:.20}
+@media(max-width:850px){.neuron{left:12%;top:39%;width:12.5%;opacity:.35}}
+@media(prefers-reduced-motion:reduce){.neuron{transition:none}}
+
+/* A faded Persian autograph, and two additional archival microscopy studies. */
+.persian-inscription { position:absolute; z-index:1; right:7.1%; top:4%; color:#c6baba; opacity:.078; font:400 clamp(2.45rem,4.45vw,4.1rem)/1.65 "Nastaliq Archive",serif; transform:rotate(-6deg); pointer-events:none; user-select:none; }
+.neuron-study {aspect-ratio:0.75; background:url("/archive/assets/neuron-studies.png") no-repeat; background-size:200% 100%; mask-image:radial-gradient(ellipse at 50% 50%,#000 36%,#000c 60%,transparent 79%);}
+.neuron-study-a {left:61.5%;top:2.2%;width:11%;background-position:left center;opacity:.38;transform:rotate(16deg)}
+.neuron-study-b {left:82.8%;top:50.7%;width:13.3%;background-position:right center;opacity:.43;transform:rotate(-24deg)}
+.has-selection ~ .neuron-study {opacity:.14}
+@media(max-width:850px){.persian-inscription{top:4.5rem;right:6%;font-size:2.25rem;opacity:.065}.neuron-study-a{left:60%;top:4%;width:10.5%}.neuron-study-b{left:81%;top:55%;width:12%}}
+
+/* Sintra is the one museum-framed photograph, still part of the same stack. */
+.photo[data-exhibit="portugal"] {padding:.93cqw;background:none;box-shadow:3px 6px 11px #0009;}
+.photo[data-exhibit="portugal"]::before {content:"";position:absolute;inset:0;z-index:2;background:url("/archive/assets/sintra-frame.png") center/100% 100% no-repeat;pointer-events:none;}
+.photo[data-exhibit="portugal"]::after {inset:1.14cqw;}
+.photo[data-exhibit="portugal"] .print-window::after {box-shadow:inset 1px 2px .48cqw #211b15a6,inset 0 0 1px #2519088c;}
+.photo[data-exhibit="portugal"]:hover,.photo[data-exhibit="portugal"]:focus-visible {box-shadow:0 6px 18px #000b;}
+.exhibits .photo[data-exhibit="portugal"].is-selected {box-shadow:0 11px 26px #000b;}

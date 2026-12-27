@@ -1,23 +1,50 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#000000" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Aiden Sarrafzadeh</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161112">
+  <meta name="description" content="Aiden Sarrafzadeh — a personal archive of photographs, memories, and work.">
+  <title>Aiden Sarrafzadeh · Personal archive</title>
+  <link rel="preload" as="image" href="/archive/assets/photos/portugal.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/waterloo.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/shopify.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/milwaukee.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/basketball.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/ligara.webp">
+  <link rel="preload" as="image" href="/archive/assets/photos/internships.webp">
+  <link rel="preload" as="font" type="font/ttf" href="/archive/assets/fonts/bodoni-moda.ttf" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="/archive/assets/fonts/cormorant-garamond-italic.ttf" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/archive/style.css">
+  <script type="module" src="/src/archive/archive.js"></script>
+</head>
+<body>
+  <main class="viewport">
+    <header class="masthead">
+      <h1><button type="button" id="home" aria-label="Aiden Sarrafzadeh — return to the collection">Aiden Sarrafzadeh</button></h1>
+    </header>
+    <span class="persian-inscription" lang="fa" dir="rtl" aria-hidden="true">ایدن</span>
+    <section class="photo-wall" aria-label="Explore seven photographs">
+      <div id="exhibits" class="exhibits"></div>
+      <img class="swallow" src="/archive/assets/swallow.png" alt="" draggable="false">
+      <span class="study olive" aria-hidden="true"></span>
+      <img class="neuron" src="/archive/assets/neuron.png" alt="" draggable="false">
+      <span class="neuron neuron-study neuron-study-a" aria-hidden="true"></span>
+      <span class="neuron neuron-study neuron-study-b" aria-hidden="true"></span>
+    </section>
+    <aside class="story" id="story" aria-label="Photograph story">
+      <div class="story-content" id="story-content" aria-live="polite" aria-atomic="true">
+        <span class="story-location" id="story-location" hidden>Photographed in</span>
+        <h2 id="story-title">Places &amp; moments</h2>
+        <p id="story-body">Select a photograph to explore its story.</p>
+      </div>
+    </aside>
+    <footer class="contact" aria-label="Contact and social profiles">
+      <a href="https://www.linkedin.com/in/aiden-sarrafzadeh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://github.com/asrfz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="mailto:asarrafz@uwaterloo.ca">Email</a>
+    </footer>
+  </main>
+</body>
 </html>
