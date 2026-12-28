@@ -344,7 +344,7 @@ h1 { margin:0; color:#e1d9ce; font:italic 400 clamp(2.25rem,3.45vw,3.75rem)/1.12
   .masthead {flex:none;}
   h1 {font-size:clamp(1.9rem,7.5vw,2.7rem);}
   .photo-wall {
-    width:min(100%,max(150px,calc((100svh - 260px) * .64516129)));
+    width:min(calc(100% + .5rem),max(150px,calc((100svh - 244px) * .64516129)));
     aspect-ratio:400/620;
     align-self:center;
     margin:0;
@@ -390,4 +390,70 @@ h1 { margin:0; color:#e1d9ce; font:italic 400 clamp(2.25rem,3.45vw,3.75rem)/1.12
   .photo[data-exhibit="internships"] {
     padding:calc(.12cqw * var(--mobile-print-scale));
   }
+}
+
+
+/* Private experiment: wall labels remain separated from every print. */
+@media (min-width:851px) and (min-height:541px), (min-width:1101px) {
+  .story.nearby-label {
+    left:var(--caption-left,5%);top:var(--caption-top,12%);
+    right:auto;bottom:auto;width:var(--caption-width,340px);
+    height:auto;text-align:right;
+  }
+  .story.nearby-label h2 {font-size:clamp(1.38rem,1.8vw,1.9rem);margin-bottom:.28rem;text-wrap:balance;}
+  .story.nearby-label p {font-size:clamp(.82rem,.98vw,.95rem);line-height:1.5;white-space:pre-line;text-wrap:pretty;}
+  .story.nearby-label .keep-together {display:inline-block;white-space:nowrap;}
+  .story.nearby-label[data-exhibit="internships"] p {white-space:normal;}
+  .story.nearby-label .story-location {font-size:.76rem;margin-bottom:.17rem;}
+  .story.nearby-label .story-location[hidden] {display:none;}
+  .viewport:has(.caption-below-wall) {min-height:calc(100svh + 13rem);}
+  .story.caption-below-wall {height:auto;bottom:1.6rem;right:5%;width:min(650px,88%);text-align:right;}
+  .story.caption-below-wall .keep-together {display:inline-block;white-space:nowrap;}
+  .viewport:has(.caption-below-wall) .photo-wall {top:50svh;}
+  .contact,.viewport:has(.caption-below-wall) .contact {top:4.85%;right:5%;bottom:auto;left:auto;gap:1.25rem;}
+  .viewport:has(.caption-below-wall) .contact {top:4.85svh;}
+  .story.nearby-label[data-preview-below="true"] .award-clipping {bottom:auto;top:calc(100% + .62rem);}
+}
+.story.has-story {text-align:right;}
+.protac-definition {display:block;text-align:center;color:#ded5c7;font:.77rem/1.45 var(--sans);padding:.25rem .4rem 0;}
+
+/* Narrow left-hand labels preserve words and links without spilling into
+   the prints. Long references may wrap when the side margin requires it. */
+@media (min-width:851px) {
+  .story.nearby-label:is([data-exhibit="portugal"],[data-exhibit="publications"],[data-exhibit="ligara"]) p {
+    font-size:clamp(.79rem,.94vw,.92rem);
+  }
+  .story.nearby-label:is([data-exhibit="portugal"],[data-exhibit="publications"],[data-exhibit="ligara"]) .keep-together {
+    max-width:100%;width:max-content;white-space:normal;
+  }
+
+}
+@media (min-width:851px) {
+  .story.caption-below-wall:is([data-exhibit="portugal"],[data-exhibit="publications"],[data-exhibit="ligara"]) {
+    left:5%;right:auto;width:min(420px,88%);
+  }
+}
+
+@media (min-width:851px) {
+  .story.nearby-label:is([data-exhibit="shopify"],[data-exhibit="internships"]) p {
+    font-size:clamp(.80rem,.94vw,.92rem);
+  }
+}
+
+@media (min-width:851px) {
+  .story.nearby-label[data-exhibit="waterloo"] p {font-size:clamp(.80rem,.94vw,.93rem);}
+  .story.caption-below-wall[data-exhibit="basketball"] p {white-space:nowrap;}
+  .story.caption-below-wall[data-exhibit="ligara"] {width:min(520px,88%);}
+}
+
+/* Center the molecular preview above its own word, not on a side.
+   A tiny viewport-edge correction is applied only when needed. */
+.protac-preview {
+  left:calc(50% + var(--protac-shift,0px));right:auto;top:auto;
+  bottom:calc(100% + .62rem);transform:translate(-50%,4px);
+}
+.protac-reference:hover .protac-preview,
+.protac-reference:focus-visible .protac-preview {transform:translate(-50%,0);}
+@media (min-width:851px) {
+  .story.nearby-label[data-exhibit="shopify"] p {font-size:clamp(.78rem,.9vw,.92rem);}
 }

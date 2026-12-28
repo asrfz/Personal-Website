@@ -13,12 +13,13 @@ const exhibits=[
   {
     id:"portugal",label:"Portugal — travels",title:"Sintra, Portugal",order:8,
     text:"I love to travel and have visited 20 countries.\nI speak four languages fluently: English, Persian, French, and Spanish.",
+    links:[{phrase:"visited 20 countries.",keepTogether:true},{phrase:"French, and Spanish.",keepTogether:true}],
     file:"portugal.webp",rect:[211,177,285,429],mobileRect:[9,36,130,196],angle:-3.4,position:"50% 50%",rim:5,bottom:5
   },
   {
     id:"waterloo",label:"University of Waterloo — Biomedical Engineering",title:"Waterloo, ON",order:2,
     text:"I study Biomedical Engineering at the University of Waterloo (88% average, 3.9 GPA).\nI received the Co-op Student of the Year Award and Dr. Stanley F. Leavine Scholarship.",
-    links:[{phrase:"Co-op Student of the Year Award",href:"https://uwaterloo.ca/biomedical-engineering/news/bme-student-named-engineerings-2025-co-op-student-year",preview:"/archive/assets/clippings/waterloo-award.webp",previewPhoto:"/archive/assets/clippings/waterloo-award-photo.jpg"}],
+    links:[{phrase:"Co-op Student of the Year Award",href:"https://uwaterloo.ca/biomedical-engineering/news/bme-student-named-engineerings-2025-co-op-student-year",preview:"/archive/assets/clippings/waterloo-award.webp",previewPhoto:"/archive/assets/clippings/waterloo-award-photo.jpg"},{phrase:"Dr. Stanley F. Leavine Scholarship.",keepTogether:true}],
     file:"waterloo.webp",rect:[443,229,340,362],mobileRect:[112,20,176,187],angle:1.65,position:"50% 0%",rim:0,bottom:0
   },
   {
@@ -28,10 +29,10 @@ const exhibits=[
   },
   {
     id:"publications",label:"Milwaukee conference — Publications",title:"Milwaukee, Wisconsin",order:4,
-    text:"I have contributed to two research papers.\nOne covers AI clinical decision support in primary care (preprint).\nThe other covers 5G rail networks in Canada.",
+    text:"I have co-authored two research papers:\nAI clinical decision support in primary care\n5G rail networks in Canada",
     links:[
-      {phrase:"AI clinical decision support in primary care (preprint)",href:"https://preprints.jmir.org/preprint/119801"},
-      {phrase:"5G rail networks in Canada",href:"https://doi.org/10.1115/ICEF2025-164660"}
+      {phrase:"AI clinical decision support in primary care",keepTogether:true,href:"https://preprints.jmir.org/preprint/119801"},
+      {phrase:"5G rail networks in Canada",keepTogether:true,href:"https://doi.org/10.1115/ICEF2025-164660"}
     ],
     file:"milwaukee.webp",rect:[253,581,344,276],mobileRect:[10,248,174,140],angle:1.8,position:"50% 26%",rim:5,bottom:5
   },
@@ -98,6 +99,14 @@ function renderStoryText(selected){
   for(const link of refs){
     if(link.index<offset)continue;
     body.append(document.createTextNode(text.slice(offset,link.index)));
+    if(link.keepTogether&&!link.href){
+      const phrase=document.createElement("span");
+      phrase.className="keep-together";
+      phrase.textContent=link.phrase;
+      body.append(phrase);
+      offset=link.index+link.phrase.length;
+      continue;
+    }
     if(link.animation){
       if(matchMedia("(min-width:851px) and (hover:hover) and (pointer:fine)").matches){
         const trigger=document.createElement("span");
@@ -120,9 +129,18 @@ function renderStoryText(selected){
         caption.id="protac-caption";
         caption.className="protac-caption";
         caption.textContent="MZ1 — PROTAC · PDB 5T35";
-        preview.append(video,caption);
+        const definition=document.createElement("span");
+        definition.className="protac-definition";
+        definition.textContent="Recruits E3 ligases to degrade proteins.";
+        preview.append(video,definition,caption);
         trigger.append(preview);
-        const play=()=>{if(!matchMedia("(prefers-reduced-motion:reduce)").matches)video.play().catch(()=>{});};
+        const play=()=>{
+          const box=trigger.getBoundingClientRect(),half=preview.offsetWidth/2;
+          const center=box.left+box.width/2;
+          const safeCenter=Math.max(half+10,Math.min(innerWidth-half-10,center));
+          preview.style.setProperty("--protac-shift",(safeCenter-center)+"px");
+          if(!matchMedia("(prefers-reduced-motion:reduce)").matches)video.play().catch(()=>{});
+        };
         const pause=()=>{if(!trigger.matches(":hover, :focus-visible"))video.pause();};
         trigger.addEventListener("pointerenter",play);
         trigger.addEventListener("pointerleave",pause);
@@ -134,7 +152,7 @@ function renderStoryText(selected){
       continue;
     }
     const anchor=document.createElement("a");
-    anchor.className="story-reference";
+    anchor.className="story-reference"+(link.keepTogether?" keep-together":"");
     anchor.textContent=link.phrase;
     anchor.href=link.href;
     anchor.target="_blank";
@@ -171,9 +189,153 @@ function renderStoryText(selected){
   body.append(document.createTextNode(text.slice(offset)));
 }
 
+// Experimental wall labels: measured against the rotated photo bounds,
+// with generous clearance and individual preferences for the open space.
+const captionSides={
+  portugal:["left","above","below","right"],
+  waterloo:["above","right","left","below"],
+  shopify:["right","above","below","left"],
+  publications:["left","below","above","right"],
+  basketball:["below","right","left","above"],
+  ligara:["left","below","above","right"],
+  internships:["right","below","above","left"]
+};
+const labelWidths={
+  portugal:[345,310,280,250,220,195,175,155,140,125],
+  waterloo:[820,780,740,700,660,620,580,540,500,460,420],
+  shopify:[440,410,380,350,325,300,280,260,240,220,200,185],
+  publications:[380,340,300,275,250,225,200,180,160,145,130],
+  basketball:[430,400,370,340,310,280,250,225],
+  ligara:[520,480,445,410,380,350,320,300,280,265,250,230,205,185,165,145],
+  internships:[565,530,495,460,425,390,355,325,300,275,250,225,200]
+};
+const compactLayout=matchMedia("(max-width:850px), (max-height:540px) and (max-width:1100px)");
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+function overlaps(a,b){
+  return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+}
+function expanded(rect,padding){
+  return {left:rect.left-padding,right:rect.right+padding,top:rect.top-padding,bottom:rect.bottom+padding};
+}
+function placeCaption(){
+  story.classList.remove("nearby-label","caption-below-wall");
+  delete story.dataset.captionSide;
+  delete story.dataset.previewBelow;
+  if(!current||compactLayout.matches)return;
+  const selected=buttons.get(current).getBoundingClientRect();
+  const court=buttons.get("basketball").getBoundingClientRect();
+  const facetime=buttons.get("ligara").getBoundingClientRect();
+  const prints=[...buttons.values()].map(el=>el.getBoundingClientRect());
+  const pageObstacles=[document.querySelector(".masthead").getBoundingClientRect(),document.querySelector(".contact").getBoundingClientRect()];
+  const w=innerWidth,h=innerHeight,pad=Math.max(24,w*.04);
+  const bounds={left:pad,right:w-pad,top:Math.max(20,h*.035),bottom:h*.95};
+  const preferred=captionSides[current];
+  const centerX=(selected.left+selected.right)/2,centerY=(selected.top+selected.bottom)/2;
+  const leftLabel=["portugal","publications","ligara"].includes(current);
+  if(leftLabel)bounds.left=Math.max(16,w*.025);
+  if(current==="shopify"||current==="internships")bounds.right=w-Math.max(16,w*.018);
+  if(current==="waterloo"){bounds.right=w-Math.max(24,w*.045);bounds.bottom=h*.975;}
+  story.classList.add("nearby-label");
+  let best=null;
+  const idealGap=clamp(w*.032,34,48);
+  // First find a solution that meets the requested line budget; only
+  // relax it on smaller screens where the photos leave no suitable gap.
+  const lineGoals=current==="basketball"?[1]:current==="waterloo"?[3,4,Infinity]:current==="shopify"?[2,3,Infinity]:current==="ligara"?[4,5,Infinity]:[Infinity];
+  for(const maxLines of lineGoals){
+  // Left labels must actually stay on the left, not just get a
+  // preference that can be outweighed by horizontal line length.
+  const zones=leftLabel?["beside-left","left-half"]:current==="waterloo"?["under-court"]:current==="shopify"?["shopify-right","normal"]:["normal"];
+  for(const zone of zones){
+  for(const clearance of (current==="shopify"||current==="waterloo")?[idealGap,26,18,12]:[idealGap,26,18]){
+    const obstacles=[...prints.map(p=>expanded(p,clearance)),...pageObstacles.map(p=>expanded(p,14))];
+    let widths=leftLabel&&zone==="beside-left"
+      ?[...new Set([Math.min(labelWidths[current][0],Math.floor(selected.left-clearance-bounds.left)),...labelWidths[current]])].filter(v=>v>=120)
+      :labelWidths[current];
+    if(zone==="shopify-right")widths=[Math.floor(bounds.right-selected.right-clearance),...widths].filter(v=>v>=160);
+    if(zone==="under-court")widths=[Math.floor(bounds.right-facetime.right-clearance),...widths].filter(v=>v>=300);
+    for(const targetWidth of widths){
+      const width=Math.min(targetWidth,bounds.right-bounds.left);
+      story.style.setProperty("--caption-width",width+"px");
+      const height=story.offsetHeight;
+      if(!leftLabel&&[...body.querySelectorAll(".keep-together")].some(el=>el.getBoundingClientRect().width>width+1))continue;
+      const lineHeight=parseFloat(getComputedStyle(body).lineHeight);
+      const lineCount=Math.max(1,Math.round(body.getBoundingClientRect().height/lineHeight));
+      if(lineCount>maxLines)continue;
+      if(height>bounds.bottom-bounds.top)continue;
+      const xs=[bounds.left,bounds.right-width,centerX-width/2,selected.left,selected.right-width,
+        ...obstacles.flatMap(o=>[o.left-width,o.right])];
+      const ys=[bounds.top,bounds.bottom-height,centerY-height/2,selected.top,selected.bottom-height,
+        h*.5-height/2,selected.bottom+clearance,
+        ...obstacles.flatMap(o=>[o.top-height,o.bottom])];
+      if(current==="basketball"){
+        xs.push(w*.52,w*.82-width);
+        ys.push(selected.bottom-height*.65);
+      }
+      if(current==="internships")ys.push(centerY-height/2,selected.top+selected.height*.18);
+      if(current==="shopify")xs.push(bounds.right-width,selected.right+clearance);
+      if(current==="waterloo"){
+        xs.push(facetime.right+clearance,w*.89-width,bounds.right-width);
+        ys.push(court.bottom+clearance);
+      }
+      if(leftLabel)xs.push(selected.left-clearance-width);
+      for(const rawX of xs)for(const rawY of ys){
+        const x=clamp(rawX,bounds.left,bounds.right-width);
+        const y=clamp(rawY,bounds.top,bounds.bottom-height);
+        const r={left:x,right:x+width,top:y,bottom:y+height};
+        if(obstacles.some(o=>overlaps(r,o)))continue;
+        if(zone==="beside-left"&&r.right>selected.left-clearance+.5)continue;
+        if(zone==="left-half"&&r.right>w*.49)continue;
+        if(zone==="shopify-right"&&(r.left<selected.right+clearance-.5||r.bottom<selected.top||r.top>selected.bottom))continue;
+        if(zone==="under-court"&&(r.top<court.bottom+clearance-.5||r.left<facetime.right+clearance-.5))continue;
+        if(current==="basketball"&&r.left<w*.48)continue;
+        if(current==="internships"&&r.right<w*.72)continue;
+        const dx=Math.max(selected.left-r.right,r.left-selected.right,0);
+        const dy=Math.max(selected.top-r.bottom,r.top-selected.bottom,0);
+        const side=dx>=dy?(x+width/2<centerX?"left":"right"):(y+height/2<centerY?"above":"below");
+        let score=Math.hypot(dx,dy)/190+Math.hypot(x+width/2-centerX,y+height/2-centerY)/1400
+          +preferred.indexOf(side)*.17+(labelWidths[current][0]-width)/220;
+        if(leftLabel){
+          score+=Math.abs(y+height/2-centerY)/(current==="ligara"?115:65)+Math.abs(r.right-selected.left+clearance)/140;
+          if(current==="ligara")score+=Math.max(0,lineCount-4)*.9;
+        }else if(current==="shopify")score+=Math.abs(y-selected.top)/65+(side==="right"?0:.7)+(bounds.right-r.right)/70+Math.max(0,lineCount-2)*2.7;
+        else if(current==="internships")score+=(bounds.right-r.right)/125+Math.abs(y+height/2-centerY)/33+Math.max(0,lineCount-1)*1.1;
+        else if(current==="basketball")score+=Math.abs(y-(selected.bottom-height*.65))/63+Math.abs(r.right-w*.82)/95;
+        else if(current==="waterloo"){
+          score=Math.abs(r.top-(court.bottom+clearance))/70+Math.abs(r.right-w*.90)/170
+            +Math.max(0,lineCount-2)*.9+(820-width)/340;
+        }
+        if(!best||score<best.score)best={x,y,width,side,score};
+      }
+    }
+    if(best)break;
+  }
+  if(best)break;
+  }
+  if(best)break;
+  }
+  if(!best){
+    story.classList.remove("nearby-label");
+    story.classList.add("caption-below-wall");
+    return;
+  }
+  story.style.setProperty("--caption-left",best.x+"px");
+  story.style.setProperty("--caption-top",best.y+"px");
+  story.style.setProperty("--caption-width",best.width+"px");
+  story.dataset.captionSide=best.side;
+  story.dataset.previewBelow=String(best.y<320);
+}
+let resizeFrame=0;
+function queueCaption(){
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame=requestAnimationFrame(placeCaption);
+}
+window.addEventListener("resize",queueCaption);
+document.fonts?.ready.then(queueCaption);
+
 function updateStory(id,{scroll=false}={}){
   const selected=exhibits.find(exhibit=>exhibit.id===id);
   current=selected?.id??null;
+  story.dataset.exhibit=current??"";
   gallery.classList.toggle("has-selection",Boolean(selected));
   story.classList.toggle("has-story",Boolean(selected));
   buttons.forEach((button,key)=>{
@@ -184,6 +346,7 @@ function updateStory(id,{scroll=false}={}){
   title.textContent=selected?.title??defaultTitle;
   renderStoryText(selected);
   locationLabel.hidden=!selected || selected.id==="ligara";
+  placeCaption();
   storyContent.classList.remove("enter");
   void storyContent.offsetWidth;
   storyContent.classList.add("enter");
