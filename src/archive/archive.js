@@ -202,7 +202,7 @@ const captionSides={
 };
 const labelWidths={
   portugal:[345,310,280,250,220,195,175,155,140,125],
-  waterloo:[820,780,740,700,660,620,580,540,500,460,420],
+  waterloo:[820,780,740,700,660,620,580,540,500,460,420,380,340,300,260,230,200,180],
   shopify:[440,410,380,350,325,300,280,260,240,220,200,185],
   publications:[380,340,300,275,250,225,200,180,160,145,130],
   basketball:[430,400,370,340,310,280,250,225],
@@ -218,7 +218,7 @@ function expanded(rect,padding){
   return {left:rect.left-padding,right:rect.right+padding,top:rect.top-padding,bottom:rect.bottom+padding};
 }
 function placeCaption(){
-  story.classList.remove("nearby-label","caption-below-wall");
+  story.classList.remove("nearby-label","caption-below-wall","waterloo-in-view");
   delete story.dataset.captionSide;
   delete story.dataset.previewBelow;
   if(!current||compactLayout.matches)return;
@@ -244,7 +244,7 @@ function placeCaption(){
   for(const maxLines of lineGoals){
   // Left labels must actually stay on the left, not just get a
   // preference that can be outweighed by horizontal line length.
-  const zones=leftLabel?["beside-left","left-half"]:current==="waterloo"?["under-court"]:current==="shopify"?["shopify-right","normal"]:["normal"];
+  const zones=leftLabel?["beside-left","left-half"]:current==="waterloo"?["waterloo-right","normal"]:current==="shopify"?["shopify-right","normal"]:["normal"];
   for(const zone of zones){
   for(const clearance of (current==="shopify"||current==="waterloo")?[idealGap,26,18,12]:[idealGap,26,18]){
     const obstacles=[...prints.map(p=>expanded(p,clearance)),...pageObstacles.map(p=>expanded(p,14))];
@@ -252,7 +252,7 @@ function placeCaption(){
       ?[...new Set([Math.min(labelWidths[current][0],Math.floor(selected.left-clearance-bounds.left)),...labelWidths[current]])].filter(v=>v>=120)
       :labelWidths[current];
     if(zone==="shopify-right")widths=[Math.floor(bounds.right-selected.right-clearance),...widths].filter(v=>v>=160);
-    if(zone==="under-court")widths=[Math.floor(bounds.right-facetime.right-clearance),...widths].filter(v=>v>=300);
+    if(zone==="waterloo-right")widths=[Math.floor(bounds.right-selected.right-clearance),...widths].filter(v=>v>=180);
     for(const targetWidth of widths){
       const width=Math.min(targetWidth,bounds.right-bounds.left);
       story.style.setProperty("--caption-width",width+"px");
@@ -286,7 +286,7 @@ function placeCaption(){
         if(zone==="beside-left"&&r.right>selected.left-clearance+.5)continue;
         if(zone==="left-half"&&r.right>w*.49)continue;
         if(zone==="shopify-right"&&(r.left<selected.right+clearance-.5||r.bottom<selected.top||r.top>selected.bottom))continue;
-        if(zone==="under-court"&&(r.top<court.bottom+clearance-.5||r.left<facetime.right+clearance-.5))continue;
+        if(zone==="waterloo-right"&&r.left<w*.52)continue;
         if(current==="basketball"&&r.left<w*.48)continue;
         if(current==="internships"&&r.right<w*.72)continue;
         const dx=Math.max(selected.left-r.right,r.left-selected.right,0);
@@ -301,7 +301,7 @@ function placeCaption(){
         else if(current==="internships")score+=(bounds.right-r.right)/125+Math.abs(y+height/2-centerY)/33+Math.max(0,lineCount-1)*1.1;
         else if(current==="basketball")score+=Math.abs(y-(selected.bottom-height*.65))/63+Math.abs(r.right-w*.82)/95;
         else if(current==="waterloo"){
-          score=Math.abs(r.top-(court.bottom+clearance))/70+Math.abs(r.right-w*.90)/170
+          score=Math.abs((r.top+r.bottom)/2-h*.60)/70+Math.abs(r.right-bounds.right)/170
             +Math.max(0,lineCount-2)*.9+(820-width)/340;
         }
         if(!best||score<best.score)best={x,y,width,side,score};
@@ -315,7 +315,7 @@ function placeCaption(){
   }
   if(!best){
     story.classList.remove("nearby-label");
-    story.classList.add("caption-below-wall");
+    story.classList.add(current==="waterloo"?"waterloo-in-view":"caption-below-wall");
     return;
   }
   story.style.setProperty("--caption-left",best.x+"px");
@@ -350,7 +350,7 @@ function updateStory(id,{scroll=false}={}){
   storyContent.classList.remove("enter");
   void storyContent.offsetWidth;
   storyContent.classList.add("enter");
-  if(scroll&&selected&&matchMedia("(max-width:850px)").matches){
+  if(scroll&&selected&&selected.id!=="waterloo"&&matchMedia("(max-width:850px)").matches){
     if(story.getBoundingClientRect().bottom>innerHeight){
       story.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
     }

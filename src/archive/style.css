@@ -494,3 +494,23 @@ h1 { margin:0; color:#e1d9ce; font:italic 400 clamp(2.25rem,3.45vw,3.75rem)/1.12
   }
   .story p {overflow-wrap:break-word;}
 }
+
+/* Waterloo stays within the first screen even when its longer award text
+   cannot fit in a gap between prints. Reserve a short label band instead. */
+@media (min-width:851px) and (min-height:541px), (min-width:1101px) {
+  .viewport:has(.waterloo-in-view) .photo-wall {
+    top:calc((100svh - 165px) / 2);
+    width:min(83vw, max(220px, (100svh - 180px) * 1.45979));
+  }
+  .story.waterloo-in-view {
+    width:min(88%, 720px);
+    height:auto;
+    right:5%;
+    bottom:3%;
+  }
+}
+@media (max-width:640px) {
+  .viewport:has(.story[data-exhibit="waterloo"]) .photo-wall {
+    width:min(calc(100% + .5rem), max(120px, (100svh - 290px) * .64516129));
+  }
+}
