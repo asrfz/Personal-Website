@@ -457,3 +457,40 @@ h1 { margin:0; color:#e1d9ce; font:italic 400 clamp(2.25rem,3.45vw,3.75rem)/1.12
 @media (min-width:851px) {
   .story.nearby-label[data-exhibit="shopify"] p {font-size:clamp(.78rem,.9vw,.92rem);}
 }
+
+/* On smaller desktop displays, give the label its space by shrinking the
+   photographic composition, not by compressing the caption typography. */
+@media (min-width:851px) and (min-height:541px), (min-width:1101px) {
+  .photo-wall {
+    width:calc(min(100vw, 100svh * 1.51) - clamp(0px, (1440px - 100vw) * .45, 250px) - clamp(0px, (800px - 100svh) * .25, 90px));
+  }
+  .story.nearby-label p {
+    overflow-wrap:break-word;
+  }
+  .story.caption-below-wall p {
+    white-space:pre-line;
+    overflow-wrap:anywhere;
+  }
+  .story.caption-below-wall .keep-together {
+    max-width:100%;
+    white-space:normal;
+  }
+}
+/* A tablet or a short laptop uses the compact layout without a collage
+   wider than its content area. Keep the caption and links in normal flow. */
+@media (min-width:641px) and (max-width:850px), (min-width:641px) and (max-width:1100px) and (max-height:540px) {
+  .photo-wall {
+    align-self:center;
+    width:min(100%, max(160px, (100svh - 230px) * 1.45979));
+    margin:0;
+  }
+  .story {min-height:8rem;}
+  .story p {overflow-wrap:break-word;}
+}
+/* Reserve extra reading space on very narrow or short phones. */
+@media (max-width:640px) and (max-height:740px) {
+  .photo-wall {
+    width:min(calc(100% + .5rem), max(120px, (100svh - 280px) * .64516129));
+  }
+  .story p {overflow-wrap:break-word;}
+}
